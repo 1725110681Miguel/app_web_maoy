@@ -1,0 +1,71 @@
+$def with (usuario, m, token_csrf)
+$var usuario: $usuario
+
+<form method="POST" action="/actualizar_mascota/$m['enlace']" enctype="multipart/form-data" class="formulario-caja">
+    <h1 style="color: var(--azul-marino);">Editar a $m['nombre']</h1>
+    <input type="hidden" name="csrf" value="$token_csrf">
+
+    <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" name="nombre" maxlength="80" value="$m['nombre']" required>
+    </div>
+
+    <div class="campo">
+        <label for="especie">Especie</label>
+        <select id="especie" name="especie" required>
+            <option value="Perro" selected="$('selected' if m['especie'] == 'Perro' else None)">Perro</option>
+            <option value="Gato" selected="$('selected' if m['especie'] == 'Gato' else None)">Gato</option>
+        </select>
+    </div>
+
+    <div class="campo">
+        <label for="raza">Raza</label>
+        <input type="text" id="raza" name="raza" maxlength="50" value="$m['raza']" required>
+    </div>
+
+    <div class="campo">
+        <label for="edad">Edad (en meses)</label>
+        <input type="number" id="edad" name="edad" min="0" max="360" value="$m['edad']" required>
+    </div>
+
+    <div class="campo">
+        <label for="tamano">Tamaño</label>
+        <select id="tamano" name="tamano" required>
+            <option value="Chico" selected="$('selected' if m['tamano'] == 'Chico' else None)">Chico</option>
+            <option value="Mediano" selected="$('selected' if m['tamano'] == 'Mediano' else None)">Mediano</option>
+            <option value="Grande" selected="$('selected' if m['tamano'] == 'Grande' else None)">Grande</option>
+        </select>
+    </div>
+
+    <div class="campo">
+        <label for="ubicacion">Ubicación</label>
+        <input type="text" id="ubicacion" name="ubicacion" maxlength="100" value="$m['ubicacion']" required>
+    </div>
+
+    <div class="campo">
+        <label for="personalidad">Personalidad</label>
+        <textarea id="personalidad" name="personalidad" rows="3" required>$m['personalidad']</textarea>
+    </div>
+
+    <div class="campo">
+        <label for="salud">Salud</label>
+        <textarea id="salud" name="salud" rows="2" required>$m['salud']</textarea>
+    </div>
+
+    <div class="campo">
+        <label for="vacunas">Vacunas</label>
+        <textarea id="vacunas" name="vacunas" rows="2" required>$m['vacunas']</textarea>
+    </div>
+
+    <div class="campo">
+        <label>Foto actual</label>
+        <img src="/static/fotos/mascotas/$m['foto']" alt="Foto actual" style="width: 140px; height: 140px; object-fit: cover; border-radius: 8px;">
+        <label for="foto" style="margin-top: 0.5rem;">Cambiar fotografía (opcional)</label>
+        <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp">
+    </div>
+
+    <div style="display: flex; gap: 1rem;">
+        <button type="submit" class="btn btn-primario">Guardar Cambios</button>
+        <a href="/mis_mascotas" class="btn btn-contorno">Cancelar</a>
+    </div>
+</form>

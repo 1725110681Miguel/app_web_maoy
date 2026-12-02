@@ -1,0 +1,25 @@
+$def with (usuario, mascotas)
+$var usuario: $usuario
+
+<section class="encabezado-seccion">
+    <h1>Mis Mascotas Publicadas</h1>
+    <a href="/publicar_mascota" class="btn btn-primario">+ Nueva Publicación</a>
+</section>
+
+$if not mascotas:
+    <p>Aún no has publicado ninguna mascota.</p>
+$else:
+    <div class="grid-mascotas">
+        $for m in mascotas:
+            <article class="tarjeta">
+                <img src="/static/fotos/mascotas/$m['foto']" alt="Foto de $m['nombre']">
+                <div class="tarjeta-cuerpo">
+                    <div class="tarjeta-titulo">
+                        <h2>$m['nombre']</h2>
+                        <span class="badge badge-disponible">$m['estado_adopcion']</span>
+                    </div>
+                    <p>$m['especie'] · $m['raza'] · $m['edad'] meses</p>
+                    <a href="/actualizar_mascota/$m['enlace']" class="btn btn-marino" style="margin-top: auto;">Editar Datos / Foto</a>
+                </div>
+            </article>
+    </div>

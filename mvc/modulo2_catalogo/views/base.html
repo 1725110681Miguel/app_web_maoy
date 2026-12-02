@@ -1,0 +1,32 @@
+$def with (content)
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdoPetMyao — Catálogo de Adopción</title>
+    <link rel="stylesheet" href="/modulo2/estilos.css">
+</head>
+<body>
+    <header class="navbar">
+        <a href="/" class="navbar-brand">AdoPetMyao</a>
+        <nav class="navbar-links">
+            <a href="/">Catálogo</a>
+            $if content.get("usuario"):
+                $ usuario = content.usuario
+                $if usuario["rol"] == "Adoptante":
+                    <a href="/lista_solicitudes">Mis Solicitudes</a>
+                $elif usuario["rol"] == "Publicador":
+                    <a href="/mis_mascotas">Mis Mascotas</a>
+                    <a href="/publicar_mascota">Publicar Mascota</a>
+                    <a href="/lista_solicitudes">Solicitudes</a>
+                <a href="/logout">Cerrar Sesión</a>
+            $else:
+                <a href="/login">Iniciar Sesión</a>
+        </nav>
+    </header>
+    <main class="contenedor">
+        $:content
+    </main>
+</body>
+</html>
