@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 $def with (usuario=None, nombre=None, token='')
 <!doctype html>
 <html lang="es">
@@ -42,68 +41,3 @@ $def with (usuario=None, nombre=None, token='')
     <script src="/static/js/easter-egg.js"></script>
 </body>
 </html>
-=======
-$def with (usuario, mascotas, filtros)
-$var usuario: $usuario
-
-<section class="encabezado-seccion">
-    <h1>Catálogo de Mascotas</h1>
-    $if usuario and usuario["rol"] == "Publicador":
-        <a href="/publicar_mascota" class="btn btn-primario">+ Publicar Mascota</a>
-</section>
-
-<form method="GET" action="/" class="panel-filtros">
-    <div class="campo">
-        <label for="especie">Especie</label>
-        <select id="especie" name="especie">
-            <option value="">Todas</option>
-            <option value="Perro" selected="$('selected' if filtros['especie'] == 'Perro' else None)">Perro</option>
-            <option value="Gato" selected="$('selected' if filtros['especie'] == 'Gato' else None)">Gato</option>
-        </select>
-    </div>
-
-    <div class="campo">
-        <label for="tamano">Tamaño</label>
-        <select id="tamano" name="tamano">
-            <option value="">Todos</option>
-            <option value="Chico" selected="$('selected' if filtros['tamano'] == 'Chico' else None)">Chico</option>
-            <option value="Mediano" selected="$('selected' if filtros['tamano'] == 'Mediano' else None)">Mediano</option>
-            <option value="Grande" selected="$('selected' if filtros['tamano'] == 'Grande' else None)">Grande</option>
-        </select>
-    </div>
-
-    <div class="campo">
-        <label for="edad_max">Edad máxima (meses)</label>
-        <input type="number" id="edad_max" name="edad_max" min="1" max="360" value="$filtros['edad_max']" placeholder="Ej. 24">
-    </div>
-
-    <div class="campo">
-        <label for="ubicacion">Ubicación</label>
-        <input type="text" id="ubicacion" name="ubicacion" value="$filtros['ubicacion']" placeholder="Ciudad o colonia">
-    </div>
-
-    <div class="campo">
-        <button type="submit" class="btn btn-marino">Filtrar</button>
-    </div>
-</form>
-
-$if not mascotas:
-    <p>No hay mascotas disponibles con esos filtros.</p>
-$else:
-    <div class="grid-mascotas">
-        $for m in mascotas:
-            <article class="tarjeta">
-                <img src="/static/fotos/mascotas/$m['foto']" alt="Foto de $m['nombre']">
-                <div class="tarjeta-cuerpo">
-                    <div class="tarjeta-titulo">
-                        <h2>$m['nombre']</h2>
-                        <span class="badge badge-disponible">$m['especie']</span>
-                    </div>
-                    <p><strong>Raza:</strong> $m['raza'] · <strong>Tamaño:</strong> $m['tamano']</p>
-                    <p><strong>Edad:</strong> $m['edad'] meses</p>
-                    <p><strong>Ubicación:</strong> $m['ubicacion']</p>
-                    <a href="/mascota/$m['enlace']" class="btn btn-primario" style="margin-top: auto;">Ver Ficha</a>
-                </div>
-            </article>
-    </div>
->>>>>>> Stashed changes
