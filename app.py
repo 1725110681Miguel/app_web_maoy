@@ -73,6 +73,9 @@ session = web.session.Session(app, web.session.DiskStore(str(RAIZ / "sessions"))
 
 def preparar_peticion() -> None:
     web.ctx.session = session
+    # Rutas relativas en Location para respetar el host real detrás de proxies (p. ej. Codespaces).
+    web.ctx.home = web.ctx.homepath
+    web.ctx.realhome = web.ctx.homepath
 
 
 app.add_processor(web.loadhook(preparar_peticion))
