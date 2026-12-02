@@ -12,17 +12,23 @@ $def with (content)
         <a href="/" class="navbar-brand">AdoPetMyao</a>
         <nav class="navbar-links">
             <a href="/">Catálogo</a>
-            $if content.get("usuario"):
-                $ usuario = content.usuario
-                $if usuario["rol"] == "Adoptante":
+            $ rol = rol_usuario(content.get("usuario"))
+            $if rol:
+                $if rol == "Adoptante":
                     <a href="/lista_solicitudes">Mis Solicitudes</a>
-                $elif usuario["rol"] == "Publicador":
+                $elif rol == "Publicador":
                     <a href="/mis_mascotas">Mis Mascotas</a>
                     <a href="/publicar_mascota">Publicar Mascota</a>
                     <a href="/lista_solicitudes">Solicitudes</a>
-                <a href="/logout">Cerrar Sesión</a>
+                $elif rol == "Admin":
+                    <a href="/moderar_cuentas">Moderar cuentas</a>
+                    <a href="/auditar_seguimiento">Auditoría</a>
+                    <a href="/notificar_seguimiento">Control 30 días</a>
+                $if csrf_sesion():
+                    <form method="post" action="/cerrar_sesion" style="display:inline"><input type="hidden" name="csrf" value="$csrf_sesion()"><button type="submit" class="btn btn-contorno" style="color:#fff;border-color:rgba(255,255,255,.5)">Cerrar Sesión</button></form>
             $else:
                 <a href="/login">Iniciar Sesión</a>
+                <a href="/registro">Registrarse</a>
         </nav>
     </header>
     <main class="contenedor">

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hmac
+import html
 import logging
 import os
 import secrets
@@ -15,9 +16,8 @@ except ImportError:  # Python < 3.11
 
 import web
 
-from mvc.compartido.conexion import obtener_cliente
 from mvc.compartido.seguridad import verificar
-from mvc.compartido.sesion import Usuario
+from mvc.compartido.sesion import Usuario, consultar_sesion
 
 logger = logging.getLogger(__name__)
 
@@ -26,9 +26,30 @@ CARPETA_FOTOS = RAIZ_PROYECTO / "static" / "fotos" / "mascotas"
 EXTENSIONES_PERMITIDAS = {".jpg", ".jpeg", ".png", ".webp"}
 TAMANO_MAXIMO_BYTES = 5 * 1024 * 1024  # 5 MB
 
+
+def csrf_sesion() -> str:
+    try:
+        if getattr(web.ctx, "session", None) is not None:
+            return csrf()
+    except Exception:
+        return ""
+    return ""
+
+
+def rol_usuario(valor: Any) -> str:
+    if isinstance(valor, dict):
+        return str(valor.get("rol", ""))
+    texto = html.unescape(str(valor or ""))
+    for rol in ("Adoptante", "Publicador", "Admin"):
+        if f"'{rol}'" in texto or f'"{rol}"' in texto:
+            return rol
+    return ""
+
+
 render = web.template.render(
     str(Path(__file__).resolve().parents[1] / "views"),
     base="base",
+    globals={"csrf_sesion": csrf_sesion, "rol_usuario": rol_usuario},
 )
 
 
@@ -62,30 +83,7 @@ def validar_csrf(datos: Any) -> None:
 
 
 def obtener_usuario_opcional() -> Usuario | None:
-    token = web.ctx.session.get("token")
-    if not token:
-        return None
-    try:
-        cliente = obtener_cliente()
-        cuenta = cliente.auth.get_user(token)
-        filas = (
-            cliente.table("sesiones_abiertas")
-            .select("usuarios!inner(id_usuario,rol,correo,estado_cuenta)")
-            .eq("token", token)
-            .limit(1)
-            .execute()
-            .data
-        )
-        if filas and cuenta and cuenta.user and cuenta.user.email:
-            usuario = filas[0]["usuarios"]
-            if (
-                usuario["estado_cuenta"] == "Activo"
-                and usuario["correo"].casefold() == cuenta.user.email.casefold()
-            ):
-                return Usuario(id_usuario=int(usuario["id_usuario"]), rol=usuario["rol"])
-    except Exception:
-        pass
-    return None
+    return consultar_sesion()
 
 
 def guardar_foto_mascota(archivo_input: Any) -> str | None:

@@ -1,15 +1,20 @@
+import logging
+
 import web
 
 from mvc.compartido.seguridad import firmar
-from mvc.modulo2_catalogo.controllers.comun import obtener_usuario_opcional, render
+from mvc.compartido.sesion import consultar_sesion
+from mvc.modulo2_catalogo.controllers.comun import render
 from mvc.modulo2_catalogo.models.mascotas import listar_disponibles
+
+logger = logging.getLogger(__name__)
 
 
 class Index:
     def GET(self) -> str:
-        usuario = obtener_usuario_opcional()
-        if not usuario:
-            raise web.seeother("/login")
+        logger.info("Acceso a la página principal (Catálogo de mascotas)")
+        usuario = consultar_sesion()
+        web.header("Cache-Control", "no-store")
 
         parametros = web.input(especie="", tamano="", ubicacion="", edad_max="")
 

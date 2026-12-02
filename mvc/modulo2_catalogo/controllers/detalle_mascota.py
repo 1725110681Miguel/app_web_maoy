@@ -1,7 +1,7 @@
 from mvc.compartido.seguridad import firmar
+from mvc.compartido.sesion import consultar_sesion
 from mvc.modulo2_catalogo.controllers.comun import (
     denegar,
-    obtener_usuario_opcional,
     render,
     validar_enlace,
 )
@@ -15,6 +15,6 @@ class DetalleMascota:
         if not mascota:
             denegar()
 
-        usuario = obtener_usuario_opcional()
+        usuario = consultar_sesion()
         mascota["enlace"] = firmar(id_mascota)
         return render.detalle_mascota(usuario, mascota)
