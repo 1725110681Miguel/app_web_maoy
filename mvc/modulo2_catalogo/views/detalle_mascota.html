@@ -1,7 +1,14 @@
 $def with (usuario, m)
 $var usuario: $usuario
+$ clase_estado = {'En Proceso': 'badge-proceso', 'Adoptada': 'badge-adoptada'}.get(m['estado_adopcion'], 'badge-disponible')
 
-<p style="margin-bottom: 1rem;"><a href="/" class="btn btn-contorno">&larr; Volver al catálogo</a></p>
+<section class="encabezado-seccion">
+    <div>
+        <h1>$m['nombre']</h1>
+        <p class="subtitulo">$m['especie'] · $m['raza']</p>
+    </div>
+    <a href="/" class="btn btn-contorno">&larr; Volver al catálogo</a>
+</section>
 
 <section class="detalle-contenedor">
     <div>
@@ -9,28 +16,29 @@ $var usuario: $usuario
     </div>
 
     <div>
-        <div class="encabezado-seccion">
-            <h1>$m['nombre']</h1>
-            <span class="badge badge-disponible">$m['estado_adopcion']</span>
+        <div class="etiquetas">
+            <span class="badge badge-disponible">$m['especie']</span>
+            <span class="badge $clase_estado">$m['estado_adopcion']</span>
         </div>
 
         <div class="ficha-datos">
-            <div><strong>Especie:</strong> $m['especie']</div>
             <div><strong>Raza:</strong> $m['raza']</div>
-            <div><strong>Edad:</strong> $m['edad'] meses</div>
             <div><strong>Tamaño:</strong> $m['tamano']</div>
+            <div><strong>Edad:</strong> $m['edad'] meses</div>
             <div><strong>Ubicación:</strong> $m['ubicacion']</div>
             <div><strong>Publicador:</strong> $m['usuarios']['nombre_completo']</div>
         </div>
 
-        <p style="margin-bottom: 0.75rem;"><strong>Personalidad:</strong><br>$m['personalidad']</p>
-        <p style="margin-bottom: 0.75rem;"><strong>Salud:</strong><br>$m['salud']</p>
-        <p style="margin-bottom: 1.5rem;"><strong>Vacunas:</strong><br>$m['vacunas']</p>
+        <p class="detalle-bloque"><strong>Personalidad:</strong><br>$m['personalidad']</p>
+        <p class="detalle-bloque"><strong>Salud:</strong><br>$m['salud']</p>
+        <p class="detalle-bloque"><strong>Vacunas:</strong><br>$m['vacunas']</p>
 
         $if m["estado_adopcion"] == "Disponible":
-            $if usuario and usuario["rol"] == "Adoptante":
-                <a href="/cuestionario_aptitud/$m['enlace']" class="btn btn-primario">Solicitar Adopción</a>
-            $elif not usuario:
-                <a href="/login" class="btn btn-primario">Inicia sesión para adoptar</a>
+            <div class="acciones" style="margin-top: 1.25rem;">
+                $if usuario and usuario["rol"] == "Adoptante":
+                    <a href="/cuestionario_aptitud/$m['enlace']" class="btn btn-primario">Solicitar Adopción</a>
+                $elif not usuario:
+                    <a href="/login" class="btn btn-primario">Inicia sesión para adoptar</a>
+            </div>
     </div>
 </section>

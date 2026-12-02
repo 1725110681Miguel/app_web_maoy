@@ -44,9 +44,12 @@ def listar_disponibles(
             consulta = consulta.eq("especie", especie)
         if tamano in ("Chico", "Mediano", "Grande"):
             consulta = consulta.eq("tamano", tamano)
-        if ubicacion.strip():
-            consulta = consulta.ilike("ubicacion", f"%{ubicacion.strip()}%")
-        if edad_max is not None and edad_max > 0:
+        texto = ubicacion.strip()
+        if texto:
+            # Se escapan \, % y _ para que se busquen como texto literal y no como comodines.
+            literal = texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            consulta = consulta.ilike("ubicacion", f"%{literal}%")
+        if edad_max is not None and edad_max >= 0:
             consulta = consulta.lte("edad", edad_max)
 
         return consulta.execute().data or []

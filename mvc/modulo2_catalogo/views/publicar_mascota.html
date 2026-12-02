@@ -1,8 +1,15 @@
 $def with (usuario, token_csrf)
 $var usuario: $usuario
 
-<form method="POST" action="/publicar_mascota" enctype="multipart/form-data" class="formulario-caja">
-    <h1 style="color: var(--azul-marino);">Publicar Mascota</h1>
+<section class="encabezado-seccion">
+    <div>
+        <h1>Publicar Mascota</h1>
+        <p class="subtitulo">Completa la ficha para que los adoptantes la vean en el catálogo.</p>
+    </div>
+    <a href="/mis_mascotas" class="btn btn-contorno">&larr; Mis mascotas</a>
+</section>
+
+<form method="POST" action="/publicar_mascota" enctype="multipart/form-data" class="panel panel-formulario">
     <input type="hidden" name="csrf" value="$token_csrf">
 
     <div class="campo">
@@ -13,8 +20,8 @@ $var usuario: $usuario
     <div class="campo">
         <label for="especie">Especie</label>
         <select id="especie" name="especie" required>
-            <option value="Perro">Perro</option>
-            <option value="Gato">Gato</option>
+            $for valor in ["Perro", "Gato"]:
+                <option value="$valor">$valor</option>
         </select>
     </div>
 
@@ -24,45 +31,44 @@ $var usuario: $usuario
     </div>
 
     <div class="campo">
+        <label for="tamano">Tamaño</label>
+        <select id="tamano" name="tamano" required>
+            $for valor in ["Chico", "Mediano", "Grande"]:
+                <option value="$valor">$valor</option>
+        </select>
+    </div>
+
+    <div class="campo">
         <label for="edad">Edad (en meses)</label>
         <input type="number" id="edad" name="edad" min="0" max="360" required>
     </div>
 
     <div class="campo">
-        <label for="tamano">Tamaño</label>
-        <select id="tamano" name="tamano" required>
-            <option value="Chico">Chico</option>
-            <option value="Mediano">Mediano</option>
-            <option value="Grande">Grande</option>
-        </select>
-    </div>
-
-    <div class="campo">
         <label for="ubicacion">Ubicación</label>
-        <input type="text" id="ubicacion" name="ubicacion" maxlength="100" required>
+        <input type="text" id="ubicacion" name="ubicacion" maxlength="100" placeholder="Ciudad o colonia" required>
     </div>
 
-    <div class="campo">
+    <div class="campo campo-ancho">
         <label for="personalidad">Personalidad</label>
         <textarea id="personalidad" name="personalidad" rows="3" required></textarea>
     </div>
 
-    <div class="campo">
+    <div class="campo campo-ancho">
         <label for="salud">Estado de salud</label>
         <textarea id="salud" name="salud" rows="2" required></textarea>
     </div>
 
-    <div class="campo">
+    <div class="campo campo-ancho">
         <label for="vacunas">Vacunas</label>
         <textarea id="vacunas" name="vacunas" rows="2" required></textarea>
     </div>
 
-    <div class="campo">
+    <div class="campo campo-ancho">
         <label for="foto">Fotografía (JPG, PNG o WEBP, máx. 5 MB)</label>
         <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp" required>
     </div>
 
-    <div style="display: flex; gap: 1rem;">
+    <div class="acciones campo-ancho">
         <button type="submit" class="btn btn-primario">Publicar</button>
         <a href="/mis_mascotas" class="btn btn-contorno">Cancelar</a>
     </div>

@@ -1,14 +1,22 @@
 $def with (usuario, mascotas)
 $var usuario: $usuario
+$ clases_estado = {'En Proceso': 'badge-proceso', 'Adoptada': 'badge-adoptada'}
 
 <section class="encabezado-seccion">
-    <h1>Mis Mascotas Publicadas</h1>
+    <div>
+        <h1>Mis Mascotas Publicadas</h1>
+        <p class="subtitulo">Administra las fichas que has publicado en el catálogo.</p>
+    </div>
     <a href="/publicar_mascota" class="btn btn-primario">+ Nueva Publicación</a>
 </section>
 
 $if not mascotas:
-    <p>Aún no has publicado ninguna mascota.</p>
+    <section class="panel vacio">
+        <p>Aún no has publicado ninguna mascota.</p>
+        <a href="/publicar_mascota" class="btn btn-primario">Publicar mi primera mascota</a>
+    </section>
 $else:
+    <p class="resultados">$len(mascotas) $('publicación' if len(mascotas) == 1 else 'publicaciones')</p>
     <div class="grid-mascotas">
         $for m in mascotas:
             <article class="tarjeta">
@@ -16,10 +24,15 @@ $else:
                 <div class="tarjeta-cuerpo">
                     <div class="tarjeta-titulo">
                         <h2>$m['nombre']</h2>
-                        <span class="badge badge-disponible">$m['estado_adopcion']</span>
+                        <span class="badge $(clases_estado.get(m['estado_adopcion'], 'badge-disponible'))">$m['estado_adopcion']</span>
                     </div>
-                    <p>$m['especie'] · $m['raza'] · $m['edad'] meses</p>
-                    <a href="/actualizar_mascota/$m['enlace']" class="btn btn-marino" style="margin-top: auto;">Editar Datos / Foto</a>
+                    <p><strong>Especie:</strong> $m['especie'] · <strong>Raza:</strong> $m['raza']</p>
+                    <p><strong>Tamaño:</strong> $m['tamano'] · <strong>Edad:</strong> $m['edad'] meses</p>
+                    <p><strong>Ubicación:</strong> $m['ubicacion']</p>
+                    <div class="acciones" style="margin-top: auto;">
+                        <a href="/mascota/$m['enlace']" class="btn btn-contorno">Ver Ficha</a>
+                        <a href="/actualizar_mascota/$m['enlace']" class="btn btn-marino">Editar</a>
+                    </div>
                 </div>
             </article>
     </div>
