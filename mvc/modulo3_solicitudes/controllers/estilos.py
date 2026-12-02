@@ -4,7 +4,7 @@ from pathlib import Path
 import web
 
 logger = logging.getLogger(__name__)
-ARCHIVO = Path(__file__).resolve().parents[1] / "static/css/solicitudes.css"
+ARCHIVO = Path(__file__).resolve().parents[3] / "static" / "css" / "estilos.css"
 
 
 class Estilos:

@@ -1,5 +1,6 @@
 {
   "plantuml.server": "https://www.plantuml.com/plantuml",
   "plantuml.render": "PlantUMLServer",
-  "plantuml.previewAutoUpdate": true
+  "plantuml.previewAutoUpdate": true,
+  "terminal.integrated.windowsUseConptyDll": false
 }

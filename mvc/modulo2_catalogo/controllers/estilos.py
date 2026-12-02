@@ -2,7 +2,7 @@ from pathlib import Path
 
 import web
 
-CSS_PATH = Path(__file__).resolve().parents[1] / "views" / "catalogo.css"
+CSS_PATH = Path(__file__).resolve().parents[3] / "static" / "css" / "estilos.css"
 
 
 class EstilosCatalogo:
