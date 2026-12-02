@@ -8,8 +8,12 @@ from dotenv import load_dotenv
 from mvc.modulo1_autenticacion.controllers.cerrar_sesion import CerrarSesion
 from mvc.modulo1_autenticacion.controllers.login import Login
 from mvc.modulo1_autenticacion.controllers.registro import Registro
+from mvc.modulo2_catalogo.controllers.actualizar_mascota import ActualizarMascota
+from mvc.modulo2_catalogo.controllers.detalle_mascota import DetalleMascota
+from mvc.modulo2_catalogo.controllers.estilos import EstilosCatalogo
 from mvc.modulo2_catalogo.controllers.index import Index
-from mvc.modulo2_catalogo.controllers.tungtungsahur import Tungtungsahur
+from mvc.modulo2_catalogo.controllers.mis_mascotas import MisMascotas
+from mvc.modulo2_catalogo.controllers.publicar_mascota import PublicarMascota
 from mvc.modulo3_solicitudes.controllers.cancelar_solicitud import CancelarSolicitud
 from mvc.modulo3_solicitudes.controllers.cuestionario_aptitud import CuestionarioAptitud
 from mvc.modulo3_solicitudes.controllers.enviar_solicitud import EnviarSolicitud
@@ -36,7 +40,11 @@ web.config.session_parameters.secure = os.getenv("COOKIE_SEGURA", "false").lower
 
 urls = (
     "/", "Index",
-    "/tungtungsahur", "Tungtungsahur",
+    r"/modulo2/estilos\.css", "EstilosCatalogo",
+    "/mascota/(.*)", "DetalleMascota",
+    "/mis_mascotas", "MisMascotas",
+    "/publicar_mascota", "PublicarMascota",
+    "/actualizar_mascota/(.*)", "ActualizarMascota",
     "/registro", "Registro",
     "/login", "Login",
     "/cerrar_sesion", "CerrarSesion",

@@ -1,18 +1,37 @@
 import web
-import logging
 
-from mvc.compartido.sesion import consultar_sesion
-from mvc.modulo1_autenticacion.controllers.comun import csrf
+from mvc.compartido.seguridad import firmar
+from mvc.modulo2_catalogo.controllers.comun import obtener_usuario_opcional, render
+from mvc.modulo2_catalogo.models.mascotas import listar_disponibles
 
-logger = logging.getLogger(__name__)
-
-# Renderizador de vistas del Módulo 2 (Catálogo)
-render = web.template.render("mvc/modulo2_catalogo/views/")
 
 class Index:
-    def GET(self):
-        logger.info("Acceso a la página principal (Catálogo de mascotas)")
-        usuario = consultar_sesion()
-        nombre = web.ctx.session.get("nombre") if usuario else None
-        web.header("Cache-Control", "no-store")
-        return render.index(usuario, nombre, csrf() if usuario else "")
+    def GET(self) -> str:
+        usuario = obtener_usuario_opcional()
+        if not usuario:
+            raise web.seeother("/login")
+
+        parametros = web.input(especie="", tamano="", ubicacion="", edad_max="")
+
+        especie = str(parametros.especie).strip()
+        tamano = str(parametros.tamano).strip()
+        ubicacion = str(parametros.ubicacion).strip()
+        edad_max = int(parametros.edad_max) if str(parametros.edad_max).isdigit() else None
+
+        mascotas = listar_disponibles(
+            especie=especie,
+            tamano=tamano,
+            ubicacion=ubicacion,
+            edad_max=edad_max,
+        )
+
+        for mascota in mascotas:
+            mascota["enlace"] = firmar(int(mascota["id_mascota"]))
+
+        filtros = {
+            "especie": especie,
+            "tamano": tamano,
+            "ubicacion": ubicacion,
+            "edad_max": str(edad_max) if edad_max else "",
+        }
+        return render.index(usuario, mascotas, filtros)

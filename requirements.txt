@@ -1,4 +1,5 @@
-web.py>=0.62,<1
-supabase>=2,<3
-python-dotenv>=1,<2
-typing-extensions>=4.6
+cheroot==11.1.2
+jaraco.functools==4.6.0
+more-itertools==11.2.1
+multipart==2.0.2
+web-py==0.76
