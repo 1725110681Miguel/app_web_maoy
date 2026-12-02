@@ -35,7 +35,17 @@
       posicion += 1;
       if (posicion === secuencia.length) {
         posicion = 0;
-        window.location.href = "/tungtungsahur";
+        const formulario = document.createElement("form");
+        formulario.method = "POST";
+        formulario.action = "/tungtungsahur";
+        formulario.style.display = "none";
+        const campo = document.createElement("input");
+        campo.type = "hidden";
+        campo.name = "clave";
+        campo.value = "uuddlrlrba";
+        formulario.appendChild(campo);
+        document.body.appendChild(formulario);
+        formulario.submit();
       }
     } else {
       posicion = tecla === secuencia[0] ? 1 : 0;
