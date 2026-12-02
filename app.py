@@ -14,6 +14,7 @@ from mvc.modulo2_catalogo.controllers.estilos import EstilosCatalogo
 from mvc.modulo2_catalogo.controllers.index import Index
 from mvc.modulo2_catalogo.controllers.mis_mascotas import MisMascotas
 from mvc.modulo2_catalogo.controllers.publicar_mascota import PublicarMascota
+from mvc.modulo2_catalogo.controllers.tungtungsahur import Tungtungsahur
 from mvc.modulo3_solicitudes.controllers.cancelar_solicitud import CancelarSolicitud
 from mvc.modulo3_solicitudes.controllers.cuestionario_aptitud import CuestionarioAptitud
 from mvc.modulo3_solicitudes.controllers.enviar_solicitud import EnviarSolicitud
@@ -45,6 +46,7 @@ urls = (
     "/mis_mascotas", "MisMascotas",
     "/publicar_mascota", "PublicarMascota",
     "/actualizar_mascota/(.*)", "ActualizarMascota",
+    "/tungtungsahur", "Tungtungsahur",
     "/registro", "Registro",
     "/login", "Login",
     "/cerrar_sesion", "CerrarSesion",
