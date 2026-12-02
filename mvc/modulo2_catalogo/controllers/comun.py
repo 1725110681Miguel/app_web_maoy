@@ -1,5 +1,4 @@
 import hmac
-import html
 import logging
 import os
 import secrets
@@ -20,29 +19,9 @@ CARPETA_FOTOS = RAIZ_PROYECTO / "static" / "fotos" / "mascotas"
 EXTENSIONES_PERMITIDAS = {".jpg", ".jpeg", ".png", ".webp"}
 TAMANO_MAXIMO_BYTES = 5 * 1024 * 1024  # 5 MB
 
-def csrf_sesion() -> str:
-    try:
-        if getattr(web.ctx, "session", None) is not None:
-            return csrf()
-    except Exception:
-        return ""
-    return ""
-
-
-def rol_usuario(valor: Any) -> str:
-    if isinstance(valor, dict):
-        return str(valor.get("rol", ""))
-    texto = html.unescape(str(valor or ""))
-    for rol in ("Adoptante", "Publicador", "Admin"):
-        if f"'{rol}'" in texto or f'"{rol}"' in texto:
-            return rol
-    return ""
-
-
 render = web.template.render(
     str(Path(__file__).resolve().parents[1] / "views"),
     base="base",
-    globals={"csrf_sesion": csrf_sesion, "rol_usuario": rol_usuario},
 )
 
 
