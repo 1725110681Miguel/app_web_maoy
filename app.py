@@ -9,6 +9,7 @@ from mvc.modulo1_autenticacion.controllers.cerrar_sesion import CerrarSesion
 from mvc.modulo1_autenticacion.controllers.login import Login
 from mvc.modulo1_autenticacion.controllers.registro import Registro
 from mvc.modulo2_catalogo.controllers.index import Index
+from mvc.modulo2_catalogo.controllers.tungtungsahur import Tungtungsahur
 from mvc.modulo3_solicitudes.controllers.cancelar_solicitud import CancelarSolicitud
 from mvc.modulo3_solicitudes.controllers.cuestionario_aptitud import CuestionarioAptitud
 from mvc.modulo3_solicitudes.controllers.enviar_solicitud import EnviarSolicitud
@@ -35,6 +36,7 @@ web.config.session_parameters.secure = os.getenv("COOKIE_SEGURA", "false").lower
 
 urls = (
     "/", "Index",
+    "/tungtungsahur", "Tungtungsahur",
     "/registro", "Registro",
     "/login", "Login",
     "/cerrar_sesion", "CerrarSesion",
