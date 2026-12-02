@@ -19,88 +19,99 @@ skinparam usecaseFontColor #154C79
 skinparam arrowColor #154C79
 
 ' ==============================================================================
-' ACTORES (Las personas a los lados del sistema)
+' ACTORES (Las personas y procesos externos alrededor del sistema)
 ' ==============================================================================
-' A la izquierda: Usuarios que usan la plataforma día a día
+' A la izquierda: Usuarios que interactúan con la plataforma
 actor "Usuario General" as UG
 actor "Adoptante" as ADOP
 actor "Publicador / Refugio" as PUB
 
-' A la derecha: Control y Automatización
+' A la derecha: Control administrativo y automatización
 actor "Administrador" as ADM
 actor "Sistema Automático\n(Temporizador diario)" as SIS
 
 ' ==============================================================================
-' EL RECTÁNGULO CENTRAL (Límite del Sistema / Aplicación Web)
+' LÍMITE DEL SISTEMA (RF01 - RF20 según especificacion_requerimientos.md)
 ' ==============================================================================
 rectangle "AdoPetMyao — Sistema Web de Adopción Responsable de Mascotas" as SistemaWeb {
 
-    ' Cuentas y Acceso
-    usecase "RF-01: Registrar cuenta de usuario / refugio" as RF01
-    usecase "RF-12: Revisar y aprobar/rechazar refugio" as RF12
+    ' Módulo 1: Autenticación y Gestión de Usuarios
+    usecase "RF01: Registrar cuenta de usuario o refugio" as RF01
+    usecase "RF02: Iniciar sesión" as RF02
+    usecase "RF03: Cerrar sesión" as RF03
 
-    ' Catálogo y Mascotas
-    usecase "RF-03: Publicar mascota en adopción" as RF03
-    usecase "RF-13: Modificar información de mascota" as RF13
-    usecase "RF-04: Buscar mascotas con filtros" as RF04
-    usecase "RF-09: Guardar mascotas en favoritos" as RF09
-    usecase "RF-11: Marcar mascota como adoptada" as RF11
+    ' Módulo 2: Catálogo y Publicaciones de Mascotas
+    usecase "RF04: Consultar catálogo y buscar con filtros" as RF04
+    usecase "RF05: Ver detalle de mascota" as RF05
+    usecase "RF06: Publicar nueva mascota en adopción" as RF06
+    usecase "RF07: Modificar y actualizar mascota" as RF07
+    usecase "RF08: Marcar como adoptada y cerrar publicación" as RF08
+    usecase "RF09: Guardar y gestionar mascotas favoritas" as RF09
 
-    ' Solicitudes y Adopción
-    usecase "RF-02: Contestar cuestionario de aptitud" as RF02
-    usecase "RF-07: Enviar solicitud de adopción" as RF07
-    usecase "RF-14: Consultar estado de solicitudes" as RF14
-    usecase "RF-06: Aprobar o rechazar solicitud" as RF06
-    usecase "RF-10: Programar cita o visita" as RF10
+    ' Módulo 3: Cuestionario, Solicitudes y Comunicación
+    usecase "RF10: Contestar cuestionario de aptitud" as RF10
+    usecase "RF11: Enviar solicitud de adopción" as RF11
+    usecase "RF12: Consultar estado de solicitudes" as RF12
+    usecase "RF13: Cancelar solicitud de adopción" as RF13
+    usecase "RF14: Aprobar o rechazar solicitud" as RF14
+    usecase "RF15: Programar cita o visita" as RF15
+    usecase "RF16: Intercambiar mensajes seguros" as RF16
 
-    ' Comunicación
-    usecase "RF-08: Enviar mensajes (chat directo)" as RF08
+    ' Módulo 4: Seguimiento Post-Adopción y Bienestar Animal
+    usecase "RF17: Subir evidencia y fotos de seguimiento" as RF17
+    usecase "RF18: Auditar seguimiento y atender alertas de maltrato" as RF18
+    usecase "RF19: Notificar falta de seguimiento (>30 días)" as RF19
 
-    ' Seguimiento Post-Adopción
-    usecase "RF-05: Subir foto y reporte mensual" as RF05
-    usecase "RF-15: Revisar seguimiento y alerta de maltrato" as RF15
-    usecase "RF-16: Notificar falta de reporte (>30 días)" as RF16
+    ' Módulo 5: Administración y Moderación del Sistema
+    usecase "RF20: Moderar y dictaminar cuentas de usuarios y refugios" as RF20
 
-    ' Relaciones internas entre óvalos
-    RF07 .> RF02 : <<include>>
-    RF11 .> RF05 : <<trigger>>
+    ' Relaciones internas entre casos de uso
+    RF11 .> RF10 : <<include>>
+    RF08 .> RF17 : <<trigger>>
 }
 
 ' ==============================================================================
-' CONEXIONES (Líneas entre las personas y los óvalos del rectángulo)
+' CONEXIONES (Actores <-> Casos de uso)
 ' ==============================================================================
 
 ' Usuario General
 UG --> RF01
+UG --> RF02
 UG --> RF04
+UG --> RF05
 
 ' Adoptante
-ADOP --> RF02
-ADOP --> RF07
-ADOP --> RF14
-ADOP --> RF09
-ADOP --> RF08
-ADOP --> RF10
+ADOP --> RF03
+ADOP --> RF04
 ADOP --> RF05
+ADOP --> RF09
+ADOP --> RF10
+ADOP --> RF11
+ADOP --> RF12
+ADOP --> RF13
+ADOP --> RF16
+ADOP --> RF17
 
 ' Publicador / Refugio
 PUB --> RF03
-PUB --> RF13
 PUB --> RF06
-PUB --> RF14
-PUB --> RF10
-PUB --> RF11
+PUB --> RF07
 PUB --> RF08
+PUB --> RF12
+PUB --> RF14
 PUB --> RF15
+PUB --> RF16
+PUB --> RF18
 
 ' Administrador
-ADM --> RF12
-ADM --> RF06
-ADM --> RF11
-ADM --> RF15
+ADM --> RF03
+ADM --> RF18
+ADM --> RF19
+ADM --> RF20
 
-' Sistema Automático
-SIS --> RF16
-RF16 ..> ADOP : notifica a
+' Sistema Automático y notificaciones
+SIS --> RF19
+RF15 ..> ADOP : notifica cita a
+RF19 ..> ADOP : notifica a
 
 @enduml
