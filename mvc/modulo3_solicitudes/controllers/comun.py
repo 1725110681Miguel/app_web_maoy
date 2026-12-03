@@ -10,11 +10,12 @@ except ImportError:  # Python < 3.11
     from typing_extensions import Never
 
 import web
+from mvc.compartido.interfaz import navegacion, direccion
 
 from mvc.compartido.seguridad import verificar
 
 logger = logging.getLogger(__name__)
-render = web.template.render(str(Path(__file__).resolve().parents[1] / "views"), base="base")
+render = web.template.render(str(Path(__file__).resolve().parents[1] / "views"), base="base", globals={"navegacion": navegacion, "direccion": direccion})
 
 
 def validar_enlace(valor: str) -> int:
@@ -39,8 +40,8 @@ def csrf() -> str:
     return sesion.csrf
 
 
-def formulario() -> Any:
-    datos = web.input()
+def formulario(**archivos: Any) -> Any:
+    datos = web.input(**archivos)
     recibido = datos.get("csrf", "")
     esperado = web.ctx.session.get("csrf", "")
     if not esperado or not hmac.compare_digest(esperado.encode(), recibido.encode()):

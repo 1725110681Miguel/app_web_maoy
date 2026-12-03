@@ -27,6 +27,19 @@ $var usuario: $usuario
         <p style="margin-bottom: 0.75rem;"><strong>Salud:</strong><br>$m['salud']</p>
         <p style="margin-bottom: 1.5rem;"><strong>Vacunas:</strong><br>$m['vacunas']</p>
 
+        $if m.get('cuidados'):
+            <h2>Un hogar a su medida</h2>
+            <p><strong>Esterilización:</strong> $m['cuidados'].get('esterilizacion', 'Por confirmar')</p>
+            <p><strong>Convivencia:</strong> $m['cuidados'].get('convivencia', '')</p>
+            <p><strong>Cuidados:</strong> $m['cuidados'].get('necesidades', '')</p>
+        <h2>Cartilla y vacunas</h2>
+        $if m.get('fotos_vacunas'):
+            <div class="galeria">
+                $for foto in m['fotos_vacunas']:
+                    <a href="/static/fotos/vacunas/$foto" target="_blank" rel="noopener"><img src="/static/fotos/vacunas/$foto" loading="lazy" alt="Comprobante de vacunación de $m['nombre']"></a>
+            </div>
+        $else:
+            <p>El refugio todavía no ha adjuntado comprobantes.</p>
         $if m["estado_adopcion"] == "Disponible":
             $if usuario and usuario["rol"] == "Adoptante":
                 <a href="/cuestionario_aptitud/$m['enlace']" class="btn btn-primario">Solicitar Adopción</a>

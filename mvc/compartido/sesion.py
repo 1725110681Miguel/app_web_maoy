@@ -49,7 +49,8 @@ def consultar_sesion(roles_permitidos: Optional[Sequence[str]] = None) -> Option
                 and (roles_permitidos is None or usuario["rol"] in roles_permitidos)
                 and usuario["correo"].casefold() == cuenta.user.email.casefold()
             ):
-                return Usuario(id_usuario=int(usuario["id_usuario"]), rol=usuario["rol"])
+                web.ctx.usuario_actual = Usuario(id_usuario=int(usuario["id_usuario"]), rol=usuario["rol"])
+                return web.ctx.usuario_actual
     except Exception as error:
         logger.warning("Error 03 al comprobar la sesión (%s).", type(error).__name__)
     return None

@@ -12,7 +12,7 @@ os.environ.setdefault("SECRET_KEY", "clave-de-prueba-modulo4-segura-12345")
 from mvc.compartido.seguridad import firmar
 from mvc.modulo4_seguimiento.controllers import comun
 from mvc.modulo4_seguimiento.controllers.auditar_seguimiento import AuditarSeguimiento
-from mvc.modulo4_seguimiento.controllers.estilos import Estilos
+from mvc.modulo3_solicitudes.controllers.estilos import Estilos
 from mvc.modulo4_seguimiento.controllers.notificar_seguimiento import NotificarSeguimiento, ejecutar_revision_diaria
 from mvc.modulo4_seguimiento.controllers.subir_seguimiento import SubirSeguimiento
 from mvc.modulo4_seguimiento.controllers.vista_previa import VistaPrevia
@@ -35,12 +35,10 @@ class TestModulo4Seguimiento(unittest.TestCase):
         web.ctx.home = "http://127.0.0.1:8080"
         web.ctx.path = "/subir_seguimiento"
 
-    def test_estilos_modulo4_contiene_paleta_oficial(self) -> None:
+    def test_estilos_modulo4_usa_archivo_compartido(self) -> None:
         css = Estilos().GET()
-        self.assertIn("#154C79", css)
-        self.assertIn("#268B86", css)
-        self.assertIn("#F4A261", css)
-        self.assertIn("#F8F9FA", css)
+        self.assertEqual(css, (Path(__file__).resolve().parents[2] / "static/css/estilos.css").read_text())
+        self.assertIn(("Content-Type", "text/css; charset=utf-8"), web.ctx.headers)
 
     def test_anti_idor_rechaza_id_crudo_sin_tocar_db(self) -> None:
         with patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.validar_sesion") as mock_sesion:

@@ -20,7 +20,7 @@ TELEFONO = re.compile(r"\+?[0-9][0-9 ()-]{6,18}[0-9]")
 
 def validar(datos: Dict[str, str]) -> List[str]:
     errores: List[str] = []
-    if any(not datos[campo] for campo in CAMPOS):
+    if any(not datos[campo] for campo in CAMPOS if campo != "direccion"):
         errores.append("Completa todos los campos obligatorios.")
     if datos["nombre_completo"] and len(datos["nombre_completo"]) > 150:
         errores.append("El nombre completo admite máximo 150 caracteres.")
@@ -51,6 +51,14 @@ class Registro:
         if not csrf_valido(entrada):
             return str(render.registro(datos, ["El formulario caducó. Vuelve a enviarlo."], csrf()))
         errores = validar(datos)
+        datos["direccion"] = ""
+        if datos["rol"] == "Publicador":
+            from mvc.compartido.ubicacion import ubicacion_confirmada
+            try:
+                lugar = ubicacion_confirmada(entrada)
+                datos["direccion"] = lugar["direccion"] + " · Mapa: " + lugar["mapa_url"]
+            except ValueError as error:
+                errores.append(str(error))
         if errores:
             return str(render.registro(datos, errores, csrf()))
         try:

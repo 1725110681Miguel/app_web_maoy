@@ -5,7 +5,10 @@ from pathlib import Path
 import web
 from dotenv import load_dotenv
 
+from mvc.compartido.ubicacion import BuscarDireccion
+from mvc.compartido.archivos import EvidenciaHogar
 from mvc.modulo1_autenticacion.controllers.cerrar_sesion import CerrarSesion
+from mvc.modulo1_autenticacion.controllers.informacion import Informacion
 from mvc.modulo1_autenticacion.controllers.login import Login
 from mvc.modulo1_autenticacion.controllers.registro import Registro
 from mvc.modulo2_catalogo.controllers.actualizar_mascota import ActualizarMascota
@@ -15,6 +18,7 @@ from mvc.modulo2_catalogo.controllers.index import Index
 from mvc.modulo2_catalogo.controllers.mis_mascotas import MisMascotas
 from mvc.modulo2_catalogo.controllers.publicar_mascota import PublicarMascota
 from mvc.modulo2_catalogo.controllers.tungtungsahur import Tungtungsahur
+from mvc.modulo3_solicitudes.controllers.detalle_solicitud import DetalleSolicitud
 from mvc.modulo3_solicitudes.controllers.cancelar_solicitud import CancelarSolicitud
 from mvc.modulo3_solicitudes.controllers.cuestionario_aptitud import CuestionarioAptitud
 from mvc.modulo3_solicitudes.controllers.enviar_solicitud import EnviarSolicitud
@@ -41,6 +45,8 @@ web.config.session_parameters.secure = os.getenv("COOKIE_SEGURA", "false").lower
 
 urls = (
     "/", "Index",
+    "/buscar_direccion", "BuscarDireccion",
+    r"/evidencia_hogar/([^/]+)/([0-9]+)", "EvidenciaHogar",
     r"/modulo2/estilos\.css", "EstilosCatalogo",
     "/mascota/(.*)", "DetalleMascota",
     "/mis_mascotas", "MisMascotas",
@@ -48,12 +54,14 @@ urls = (
     "/actualizar_mascota/(.*)", "ActualizarMascota",
     "/tungtungsahur", "Tungtungsahur",
     "/registro", "Registro",
+    r"/(privacidad|terminos)", "Informacion",
     "/login", "Login",
     "/cerrar_sesion", "CerrarSesion",
     r"/modulo3/estilos\.css", "Estilos",
     "/cuestionario_aptitud/(.*)", "CuestionarioAptitud",
     "/enviar_solicitud/(.*)", "EnviarSolicitud",
     "/lista_solicitudes", "ListaSolicitudes",
+    "/detalle_solicitud/(.*)", "DetalleSolicitud",
     "/cancelar_solicitud/(.*)", "CancelarSolicitud",
     "/evaluar_solicitud/(.*)", "EvaluarSolicitud",
     "/programar_cita/(.*)", "ProgramarCita",
@@ -73,6 +81,12 @@ session = web.session.Session(app, web.session.DiskStore(str(RAIZ / "sessions"))
 
 def preparar_peticion() -> None:
     web.ctx.session = session
+    web.ctx.usuario_actual = {}
+    web.header("Cache-Control", "no-store")
+    web.header("Referrer-Policy", "same-origin")
+    web.header("X-Content-Type-Options", "nosniff")
+    if int(web.ctx.env.get("CONTENT_LENGTH") or 0) > 22 * 1024 * 1024:
+        raise web.HTTPError("413 Payload Too Large", {}, "El formulario supera 22 MB. Reduce las fotografías.")
     # Rutas relativas en Location para respetar el host real detrás de proxies (p. ej. Codespaces).
     web.ctx.home = web.ctx.homepath
     web.ctx.realhome = web.ctx.homepath

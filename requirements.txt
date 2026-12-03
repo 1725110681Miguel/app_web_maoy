@@ -2,3 +2,4 @@ web.py>=0.62,<1
 supabase>=2,<3
 python-dotenv>=1,<2
 typing-extensions>=4.6
+Pillow>=10,<13

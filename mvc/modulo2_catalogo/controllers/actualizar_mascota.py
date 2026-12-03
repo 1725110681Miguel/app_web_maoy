@@ -1,4 +1,6 @@
 import web
+from .salud import datos_cuidado, fotos_vacunas
+from mvc.compartido.archivos import VACUNAS, borrar_imagen
 
 from mvc.compartido.seguridad import firmar
 from mvc.compartido.sesion import validar_sesion
@@ -35,7 +37,7 @@ class ActualizarMascota:
         if not mascota_actual or int(mascota_actual["id_publicador"]) != usuario["id_usuario"]:
             denegar()
 
-        datos = web.input(foto={})
+        datos = web.input(foto={}, fotos_vacunas=[])
         validar_csrf(datos)
 
         nombre = str(datos.get("nombre", "")).strip()
@@ -50,12 +52,22 @@ class ActualizarMascota:
 
         if not all([nombre, especie, raza, edad_str, tamano, personalidad, salud, vacunas, ubicacion]):
             error_formulario("Todos los campos son obligatorios.")
+        if max(len(personalidad), len(salud), len(vacunas)) > 1500:
+            error_formulario("Las descripciones admiten hasta 1500 caracteres.")
         if especie not in ("Perro", "Gato") or tamano not in ("Chico", "Mediano", "Grande"):
             error_formulario("Especie o tamaño no válidos.")
         if not edad_str.isdigit() or not (0 <= int(edad_str) <= 360):
             error_formulario("La edad en meses debe estar entre 0 y 360.")
 
+        try:
+            cuidados = datos_cuidado(datos)
+            comprobantes = fotos_vacunas(datos)
+        except ValueError as error:
+            error_formulario(str(error))
+
         campos: dict[str, object] = {
+            "cuidados": cuidados,
+            "fotos_vacunas": comprobantes or mascota_actual.get("fotos_vacunas", []),
             "nombre": nombre[:80],
             "especie": especie,
             "raza": raza[:50],
@@ -67,11 +79,25 @@ class ActualizarMascota:
             "ubicacion": ubicacion[:100],
         }
 
-        nueva_foto = guardar_foto_mascota(datos.get("foto"))
+        try:
+            nueva_foto = guardar_foto_mascota(datos.get("foto"))
+        except web.HTTPError:
+            for nombre in comprobantes:
+                borrar_imagen(nombre, VACUNAS)
+            raise
         if nueva_foto:
             campos["foto"] = nueva_foto
 
         actualizado = actualizar_mascota(id_mascota, usuario["id_usuario"], campos)
+        if not actualizado:
+            if nueva_foto:
+                eliminar_foto_fisica(nueva_foto)
+            for nombre in comprobantes:
+                borrar_imagen(nombre, VACUNAS)
+            error_formulario("No se pudo actualizar la mascota. Tus cambios no se guardaron.")
+        if comprobantes:
+            for nombre in mascota_actual.get("fotos_vacunas", []):
+                borrar_imagen(nombre, VACUNAS)
         if actualizado and nueva_foto:
             eliminar_foto_fisica(str(mascota_actual.get("foto", "")))
 

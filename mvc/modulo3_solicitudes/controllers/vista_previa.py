@@ -3,9 +3,10 @@ from pathlib import Path
 from typing import Any
 
 import web
+from mvc.compartido.interfaz import navegacion, direccion
 
 logger = logging.getLogger(__name__)
-render = web.template.render(str(Path(__file__).resolve().parents[1] / "views"))
+render = web.template.render(str(Path(__file__).resolve().parents[1] / "views"), globals={"navegacion": navegacion, "direccion": direccion})
 
 
 class VistaPrevia:

@@ -1,0 +1,26 @@
+$def with (rol, csrf)
+<header class="barra">
+    <nav class="navegacion" aria-label="Navegación principal">
+        <a class="marca" href="/">AdoPet<span>Myao</span><small>ENCUENTROS QUE CAMBIAN VIDAS</small></a>
+        <div class="enlaces">
+            $if rol == 'Publicador':
+                <a href="/mis_mascotas">Mis mascotas</a>
+                <a href="/lista_solicitudes">Solicitudes recibidas</a>
+                <a href="/auditar_seguimiento">Seguimiento</a>
+                <a class="registro" href="/publicar_mascota">+ Publicar mascota</a>
+            $elif rol == 'Adoptante':
+                <a href="/">Explorar mascotas</a>
+                <a href="/lista_solicitudes">Mis solicitudes</a>
+                <a href="/subir_seguimiento">Mis adopciones</a>
+            $elif rol == 'Admin':
+                <a href="/moderar_cuentas">Cuentas</a>
+                <a href="/auditar_seguimiento">Auditoría</a>
+                <a href="/notificar_seguimiento">Seguimientos pendientes</a>
+            $else:
+                <a href="/login">Iniciar sesión</a>
+                <a class="registro" href="/registro">Crear cuenta</a>
+            $if rol and csrf:
+                <form class="sesion" method="post" action="/cerrar_sesion"><input type="hidden" name="csrf" value="$csrf"><button class="secundario" type="submit">Salir</button></form>
+        </div>
+    </nav>
+</header>

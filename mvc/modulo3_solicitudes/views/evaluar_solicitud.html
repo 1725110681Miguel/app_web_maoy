@@ -8,6 +8,24 @@ $var titulo: Evaluar solicitud
     <dt>Compromiso de gastos</dt><dd>$("Sí" if fila["compromiso_gastos"] else "No")</dd>
     <dt>Motivo de adopción</dt><dd>$(fila["motivo_adopcion"] or "Sin especificar")</dd>
 </dl>
+$ hogar = fila.get('evaluacion_hogar') or {}
+$if hogar:
+    <h2>Su futuro hogar</h2>
+    <dl>
+        <dt>Dirección localizada</dt><dd>$hogar['ubicacion']['direccion']</dd>
+        <dt>Tiempo sin compañía</dt><dd>$hogar['horas_solo'] horas al día</dd>
+        <dt>Rutina de cuidados</dt><dd>$hogar['plan_cuidados']</dd>
+        <dt>Seguridad del espacio</dt><dd>$hogar['seguridad_hogar']</dd>
+        <dt>Convivencia</dt><dd>$hogar['otros_animales']</dd>
+        <dt>Plan de emergencias</dt><dd>$hogar['plan_emergencia']</dd>
+    </dl>
+    <a target="_blank" rel="noopener noreferrer" href="$hogar['ubicacion']['mapa_url']">Revisar ubicación en Google Maps ↗</a>
+    <h2>Evidencia privada del hogar</h2>
+    <div class="galeria">
+        $for i, foto in enumerate(hogar.get('fotos', [])):
+            <figure><img src="/evidencia_hogar/$fila['enlace']/$i" alt="$foto['etiqueta']" loading="lazy"><figcaption>$foto['etiqueta'] · $foto['origen']</figcaption></figure>
+    </div>
+    <p class="ayuda">Evalúa las respuestas junto con las fotos. La ubicación y el origen declarado de la imagen no prueban residencia o autenticidad. Coordina una entrevista si hace falta.</p>
 <form method="post">
     <input type="hidden" name="csrf" value="$csrf">
     <label>Motivo del rechazo (obligatorio si rechazas)<textarea name="motivo" maxlength="1500"></textarea></label>

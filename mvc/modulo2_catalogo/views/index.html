@@ -2,7 +2,7 @@ $def with (usuario, mascotas, filtros)
 $var usuario: $usuario
 
 <section class="encabezado-seccion">
-    <h1>Catálogo de Mascotas</h1>
+    <div><p class="eyebrow">TU PRÓXIMO GRAN AMIGO</p><h1>Un hogar cambia su mundo.</h1><p>Conoce su historia. Encuentra una conexión para toda la vida.</p></div>
     $if usuario and usuario["rol"] == "Publicador":
         <a href="/publicar_mascota" class="btn btn-primario">+ Publicar Mascota</a>
 </section>
@@ -12,8 +12,8 @@ $var usuario: $usuario
         <label for="especie">Especie</label>
         <select id="especie" name="especie">
             <option value="">Todas</option>
-            <option value="Perro" selected="$('selected' if filtros['especie'] == 'Perro' else None)">Perro</option>
-            <option value="Gato" selected="$('selected' if filtros['especie'] == 'Gato' else None)">Gato</option>
+            <option value="Perro" $('selected' if filtros['especie'] == 'Perro' else '')>Perro</option>
+            <option value="Gato" $('selected' if filtros['especie'] == 'Gato' else '')>Gato</option>
         </select>
     </div>
 
@@ -21,9 +21,9 @@ $var usuario: $usuario
         <label for="tamano">Tamaño</label>
         <select id="tamano" name="tamano">
             <option value="">Todos</option>
-            <option value="Chico" selected="$('selected' if filtros['tamano'] == 'Chico' else None)">Chico</option>
-            <option value="Mediano" selected="$('selected' if filtros['tamano'] == 'Mediano' else None)">Mediano</option>
-            <option value="Grande" selected="$('selected' if filtros['tamano'] == 'Grande' else None)">Grande</option>
+            <option value="Chico" $('selected' if filtros['tamano'] == 'Chico' else '')>Chico</option>
+            <option value="Mediano" $('selected' if filtros['tamano'] == 'Mediano' else '')>Mediano</option>
+            <option value="Grande" $('selected' if filtros['tamano'] == 'Grande' else '')>Grande</option>
         </select>
     </div>
 
@@ -38,8 +38,12 @@ $var usuario: $usuario
     </div>
 
     <div class="campo">
+        <button type="button" data-localizar>Usar mi ubicación</button>
+        <p data-geo-status role="status"></p>
+        <input type="hidden" data-csrf value="$csrf_sesion()">
         <button type="submit" class="btn btn-marino">Filtrar</button>
     </div>
+    <a href="/">Limpiar filtros</a>
 </form>
 
 $if not mascotas:

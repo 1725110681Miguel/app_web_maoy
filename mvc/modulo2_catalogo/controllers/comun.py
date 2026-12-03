@@ -15,6 +15,7 @@ except ImportError:  # Python < 3.11
     from typing_extensions import Never
 
 import web
+from mvc.compartido.interfaz import navegacion
 
 from mvc.compartido.seguridad import verificar
 from mvc.compartido.sesion import Usuario, consultar_sesion
@@ -49,7 +50,7 @@ def rol_usuario(valor: Any) -> str:
 render = web.template.render(
     str(Path(__file__).resolve().parents[1] / "views"),
     base="base",
-    globals={"csrf_sesion": csrf_sesion, "rol_usuario": rol_usuario},
+    globals={"navegacion": navegacion, "csrf_sesion": csrf_sesion, "rol_usuario": rol_usuario},
 )
 
 
@@ -91,25 +92,11 @@ def guardar_foto_mascota(archivo_input: Any) -> str | None:
     if archivo_input is None or not getattr(archivo_input, "filename", ""):
         return None
 
-    nombre_original = os.path.basename(str(archivo_input.filename))
-    extension = Path(nombre_original).suffix.lower()
-    if extension not in EXTENSIONES_PERMITIDAS:
-        error_formulario("Formato no permitido. Solo se aceptan imágenes JPG, PNG o WEBP.")
-
-    contenido: bytes = archivo_input.file.read()
-    if not contenido:
-        return None
-    if len(contenido) > TAMANO_MAXIMO_BYTES:
-        error_formulario("La foto supera el límite de 5 MB.")
-
-    CARPETA_FOTOS.mkdir(parents=True, exist_ok=True)
-    nombre_seguro = f"{int(time.time())}_{secrets.token_hex(6)}{extension}"
-    ruta_destino = CARPETA_FOTOS / nombre_seguro
-
-    with open(ruta_destino, "wb") as archivo_salida:
-        archivo_salida.write(contenido)
-
-    return nombre_seguro
+    from mvc.compartido.archivos import guardar_imagen
+    try:
+        return guardar_imagen(archivo_input, CARPETA_FOTOS)
+    except ValueError as error:
+        error_formulario(str(error))
 
 
 def eliminar_foto_fisica(nombre_archivo: str) -> None:

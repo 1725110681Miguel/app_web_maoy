@@ -1,3 +1,4 @@
+from pathlib import Path
 import os
 import unittest
 from unittest.mock import patch
@@ -7,7 +8,7 @@ import web
 os.environ.setdefault("SECRET_KEY", "clave-de-prueba-modulo5-segura-12345")
 
 from mvc.compartido.seguridad import firmar
-from mvc.modulo5_administracion.controllers.estilos import Estilos
+from mvc.modulo3_solicitudes.controllers.estilos import Estilos
 from mvc.modulo5_administracion.controllers.moderar_cuentas import ModerarCuentas
 from mvc.modulo5_administracion.controllers.vista_previa import VistaPrevia
 
@@ -29,12 +30,10 @@ class TestModulo5Administracion(unittest.TestCase):
         web.ctx.home = "http://127.0.0.1:8080"
         web.ctx.path = "/moderar_cuentas"
 
-    def test_estilos_modulo5_contiene_paleta_oficial(self) -> None:
+    def test_estilos_modulo5_usa_archivo_compartido(self) -> None:
         css = Estilos().GET()
-        self.assertIn("#154C79", css)
-        self.assertIn("#268B86", css)
-        self.assertIn("#F4A261", css)
-        self.assertIn("#F8F9FA", css)
+        self.assertEqual(css, (Path(__file__).resolve().parents[2] / "static/css/estilos.css").read_text())
+        self.assertIn(("Content-Type", "text/css; charset=utf-8"), web.ctx.headers)
 
     def test_anti_idor_rechaza_id_usuario_no_firmado(self) -> None:
         with patch("mvc.modulo5_administracion.controllers.moderar_cuentas.validar_sesion") as mock_sesion:

@@ -44,17 +44,17 @@ $var usuario: $usuario
 
     <div class="campo">
         <label for="personalidad">Personalidad</label>
-        <textarea id="personalidad" name="personalidad" rows="3" required>$m['personalidad']</textarea>
+        <textarea id="personalidad" name="personalidad" rows="3" maxlength="1500" placeholder="Describe su energía, carácter y lo que disfruta." required>$m['personalidad']</textarea>
     </div>
 
     <div class="campo">
         <label for="salud">Salud</label>
-        <textarea id="salud" name="salud" rows="2" required>$m['salud']</textarea>
+        <textarea id="salud" name="salud" rows="2" maxlength="1500" required>$m['salud']</textarea>
     </div>
 
     <div class="campo">
         <label for="vacunas">Vacunas</label>
-        <textarea id="vacunas" name="vacunas" rows="2" required>$m['vacunas']</textarea>
+        <textarea id="vacunas" name="vacunas" rows="2" maxlength="1500" required>$m['vacunas']</textarea>
     </div>
 
     <div class="campo">
@@ -63,6 +63,25 @@ $var usuario: $usuario
         <label for="foto" style="margin-top: 0.5rem;">Cambiar fotografía (opcional)</label>
         <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp">
     </div>
+
+    <fieldset class="paso-formulario">
+        <legend>Su vida cotidiana</legend>
+        <label>¿Está esterilizada?
+            <select name="esterilizacion" required>
+                <option value="">Selecciona una opción</option>
+                $for opcion in ['Sí', 'No', 'Por confirmar']:
+                    <option value="$opcion" $('selected' if m.get('cuidados', {}).get('esterilizacion') == opcion else '')>$opcion</option>
+            </select>
+        </label>
+        <label>Convivencia con personas y otros animales<textarea name="convivencia" maxlength="1500" required placeholder="¿Cómo convive con niños, perros o gatos? Indica si aún no lo sabes.">$m.get('cuidados', {}).get('convivencia', '')</textarea></label>
+        <label>Cuidados y hogar que necesita<textarea name="necesidades" maxlength="1500" required placeholder="Actividad diaria, adaptación, tratamientos o precauciones.">$m.get('cuidados', {}).get('necesidades', '')</textarea></label>
+    </fieldset>
+    <label>Comprobantes de vacunación (hasta 3 fotografías)
+        <input type="file" name="fotos_vacunas" accept="image/jpeg,image/png,image/webp" multiple data-preview>
+        <small>JPG, PNG o WebP, máximo 5 MB por foto. Oculta teléfonos y domicilios del comprobante; las imágenes aparecerán en la ficha. Si aún no tiene vacunas, indícalo arriba.</small>
+    </label>
+    <div class="galeria" data-preview-output></div>
+    <p class="ayuda">Si adjuntas nuevas fotos de vacunas, reemplazarán las anteriores; si no eliges ninguna, se conservan.</p>
 
     <div style="display: flex; gap: 1rem;">
         <button type="submit" class="btn btn-primario">Guardar Cambios</button>

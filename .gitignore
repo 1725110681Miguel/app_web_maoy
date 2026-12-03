@@ -8,3 +8,6 @@ __pycache__/
 
 .env
 sessions/
+
+datos_privados/
+static/fotos/vacunas/

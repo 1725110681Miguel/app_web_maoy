@@ -24,14 +24,12 @@ $if errores:
     <label>Teléfono
         <input type="tel" name="telefono" value="$datos.get('telefono', '')" maxlength="20" autocomplete="tel" required>
     </label>
-    <label>Dirección
-        <textarea name="direccion" maxlength="500" autocomplete="street-address" required>$datos.get('direccion', '')</textarea>
-    </label>
     <fieldset class="roles">
         <legend>Tipo de cuenta</legend>
         <label class="opcion"><input type="radio" name="rol" value="Adoptante" $('checked' if datos.get('rol', 'Adoptante') == 'Adoptante' else '') required> Adoptante <small>Quiero adoptar un perro o un gato.</small></label>
         <label class="opcion"><input type="radio" name="rol" value="Publicador" $('checked' if datos.get('rol') == 'Publicador' else '')> Publicador / Refugio <small>Quiero publicar mascotas en adopción (requiere aprobación).</small></label>
     </fieldset>
+    $:direccion(True)
     <button type="submit">Crear cuenta</button>
     <p class="ayuda">¿Ya tienes cuenta? <a href="/login">Inicia sesión</a>.</p>
 </form>

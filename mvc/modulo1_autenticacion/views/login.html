@@ -1,19 +1,28 @@
 $def with (correo, error, aviso, token)
-$var titulo: Iniciar sesión
-<h1>Iniciar sesión</h1>
-<p class="ayuda">Entra con el correo y la contraseña de tu cuenta.</p>
-$if aviso:
-    <p class="alerta exito" role="status">$aviso</p>
-$if error:
-    <p class="alerta error" role="alert">$error</p>
-<form method="post" action="/login">
-    <input type="hidden" name="csrf" value="$token">
-    <label>Correo electrónico
-        <input type="email" name="correo" value="$correo" maxlength="100" autocomplete="email" required>
-    </label>
-    <label>Contraseña
-        <input type="password" name="password" autocomplete="current-password" required>
-    </label>
-    <button type="submit">Iniciar sesión</button>
-    <p class="ayuda">¿Aún no tienes cuenta? <a href="/registro">Regístrate aquí</a>.</p>
-</form>
+$var titulo: Bienvenido
+<div class="portada-login">
+    <section class="historia">
+        <p class="eyebrow">UN ENCUENTRO. TODA UNA VIDA.</p>
+        <h1>Su próximo hogar<br>puede ser <em>contigo.</em></h1>
+        <p>Conectamos mascotas, refugios y personas que creen en las segundas oportunidades.</p>
+        <img class="hero-animal" src="/static/imagenes/companeros.svg" alt="Ilustración de un perro y un gato juntos bajo un corazón">
+        <div class="confianza"><span>01 · Conoce</span><span>02 · Conecta</span><span>03 · Adopta</span></div>
+    </section>
+    <section class="login-tarjeta">
+        <p class="eyebrow">QUÉ BUENO TENERTE AQUÍ</p>
+        <h2>Inicia una nueva historia</h2>
+        <p>Entra a tu cuenta para continuar.</p>
+        $if aviso:
+            <p class="alerta exito" role="status">$aviso</p>
+        $if error:
+            <p class="alerta error" role="alert">$error</p>
+        <form method="post" action="/login">
+            <input type="hidden" name="csrf" value="$token">
+            <label>Correo electrónico<input type="email" name="correo" value="$correo" maxlength="100" autocomplete="email" placeholder="tu@correo.com" required></label>
+            <label>Contraseña<input type="password" name="password" autocomplete="current-password" placeholder="Tu contraseña" required></label>
+            <button type="submit">Entrar a mi cuenta →</button>
+            <p>¿Primera vez aquí? <a href="/registro">Crea tu cuenta</a></p>
+        </form>
+        <p class="ayuda">¿Eres un refugio? Regístrate para publicar mascotas y acompañar cada adopción.</p>
+    </section>
+</div>

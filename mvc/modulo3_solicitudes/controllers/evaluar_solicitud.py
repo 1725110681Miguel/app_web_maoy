@@ -16,6 +16,7 @@ class EvaluarSolicitud:
         fila = detalle(usuario, solicitud)
         if not activa(fila) or fila["estado_solicitud"] != "Pendiente":
             denegar()
+        fila["enlace"] = enlace
         return render.evaluar_solicitud(fila, csrf())
 
     def POST(self, enlace: str) -> None:

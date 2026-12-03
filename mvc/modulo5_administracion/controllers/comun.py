@@ -12,6 +12,7 @@ except ImportError:  # Python < 3.11
     from typing_extensions import Never
 
 import web
+from mvc.compartido.interfaz import navegacion
 
 from mvc.compartido.seguridad import verificar
 
@@ -29,7 +30,7 @@ def csrf_sesion() -> str:
 render = web.template.render(
     str(Path(__file__).resolve().parents[1] / "views"),
     base="base",
-    globals={"csrf_sesion": csrf_sesion},
+    globals={"navegacion": navegacion, "csrf_sesion": csrf_sesion},
 )
 
 

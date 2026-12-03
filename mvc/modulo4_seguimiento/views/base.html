@@ -5,22 +5,11 @@ $def with (contenido, vista_previa=False)
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>$contenido.titulo · AdoPetMyao</title>
-    <link rel="stylesheet" href="/static/css/estilos.css?v=3">
+    <link rel="stylesheet" href="/static/css/estilos.css?v=4">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="barra">
-    <nav class="navegacion" aria-label="Navegación principal">
-        <a class="marca" href="/" aria-label="AdoPetMyao, inicio">AdoPet<span>Myao</span></a>
-        <div class="enlaces">
-            <a href="/">Inicio</a>
-            <a href="/subir_seguimiento">Mis adopciones</a>
-            <a href="/auditar_seguimiento">Auditoría</a>
-            <a class="enlace-panel" href="/notificar_seguimiento">Control 30 días</a>
-            <a href="/moderar_cuentas">Administración</a>
-        </div>
-    </nav>
-</header>
+$:navegacion()
 <main id="contenido">
     $if vista_previa:
         <section class="previa" aria-label="Vista previa del módulo 4">
@@ -58,7 +47,7 @@ $def with (contenido, vista_previa=False)
             </aside>
     </div>
 </main>
-<footer><strong>AdoPetMyao</strong><span>Seguimiento post-adopción y protección animal.</span></footer>
-    <script src="/static/js/easter-egg.js"></script>
+<footer><strong>AdoPetMyao</strong><span>Seguimiento post-adopción y protección animal.</span><span><a href="/privacidad">Privacidad</a> · <a href="/terminos">Condiciones de uso</a></span></footer>
+    <script src="/static/js/experiencia.js" defer></script>
 </body>
 </html>

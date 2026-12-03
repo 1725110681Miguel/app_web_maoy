@@ -2,8 +2,14 @@ $def with (usuario, mascotas)
 $var usuario: $usuario
 
 <section class="encabezado-seccion">
-    <h1>Mis Mascotas Publicadas</h1>
+    <div><p class="eyebrow">TU REFUGIO, CONECTADO</p><h1>Mis mascotas</h1><p>Gestiona sus historias y acompaña cada adopción.</p></div>
     <a href="/publicar_mascota" class="btn btn-primario">+ Nueva Publicación</a>
+</section>
+
+<section class="resumen-panel" aria-label="Resumen del refugio">
+    <a href="/mis_mascotas"><strong>$len(mascotas)</strong>Mascotas publicadas</a>
+    <a href="/lista_solicitudes"><strong>Solicitudes</strong>Revisar hogares y conversar</a>
+    <a href="/auditar_seguimiento"><strong>Seguimiento</strong>Ver cómo están después de adoptar</a>
 </section>
 
 $if not mascotas:

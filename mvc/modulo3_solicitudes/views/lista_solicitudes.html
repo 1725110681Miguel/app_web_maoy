@@ -1,5 +1,6 @@
 $def with (rol, filas, avisos)
 $var titulo: Mis solicitudes
+<p>$("Consulta el avance, conversa con el refugio y prepara los siguientes pasos." if rol == "Adoptante" else "Revisa las respuestas y las evidencias de cada hogar antes de decidir. Una aprobación permite coordinar una entrevista; no cierra la adopción.")</p>
 $if filas:
     <div class="tabla"><table>
     <caption>$("Solicitudes enviadas" if rol == "Adoptante" else "Solicitudes recibidas")</caption>
@@ -9,6 +10,7 @@ $if filas:
         $if f.get('motivo_rechazo'):
             <p>$f['motivo_rechazo']</p>
         </td><td data-label="Opciones">
+        <a href="/detalle_solicitud/$f['enlace']">Ver solicitud y hogar</a>
         $if f['activa']:
             <a href="/mensajeria_solicitud/$f['enlace']">Mensajes</a>
             $if rol == 'Adoptante':

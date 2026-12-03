@@ -1,4 +1,6 @@
 import web
+from .salud import datos_cuidado, fotos_vacunas
+from mvc.compartido.archivos import VACUNAS, borrar_imagen
 
 from mvc.compartido.sesion import validar_sesion
 from mvc.modulo2_catalogo.controllers.comun import (
@@ -18,7 +20,7 @@ class PublicarMascota:
 
     def POST(self) -> None:
         usuario = validar_sesion(["Publicador"])
-        datos = web.input(foto={})
+        datos = web.input(foto={}, fotos_vacunas=[])
         validar_csrf(datos)
 
         nombre = str(datos.get("nombre", "")).strip()
@@ -33,16 +35,33 @@ class PublicarMascota:
 
         if not all([nombre, especie, raza, edad_str, tamano, personalidad, salud, vacunas, ubicacion]):
             error_formulario("Todos los campos son obligatorios.")
+        if max(len(personalidad), len(salud), len(vacunas)) > 1500:
+            error_formulario("Las descripciones admiten hasta 1500 caracteres.")
         if especie not in ("Perro", "Gato") or tamano not in ("Chico", "Mediano", "Grande"):
             error_formulario("Especie o tamaño no válidos.")
         if not edad_str.isdigit() or not (0 <= int(edad_str) <= 360):
             error_formulario("La edad en meses debe estar entre 0 y 360.")
 
-        nombre_foto = guardar_foto_mascota(datos.get("foto")) or "mascota_default.webp"
+        if not getattr(datos.get("foto"), "filename", ""):
+            error_formulario("Adjunta una fotografía de la mascota.")
+        try:
+            cuidados = datos_cuidado(datos)
+            comprobantes = fotos_vacunas(datos)
+        except ValueError as error:
+            error_formulario(str(error))
+
+        try:
+            nombre_foto = guardar_foto_mascota(datos.get("foto")) or "mascota_default.webp"
+        except web.HTTPError:
+            for nombre in comprobantes:
+                borrar_imagen(nombre, VACUNAS)
+            raise
 
         creado = crear_mascota(
             {
                 "id_publicador": usuario["id_usuario"],
+                "cuidados": cuidados,
+                "fotos_vacunas": comprobantes,
                 "nombre": nombre[:80],
                 "especie": especie,
                 "raza": raza[:50],
@@ -57,6 +76,10 @@ class PublicarMascota:
             }
         )
         if not creado:
-            error_formulario("No se pudo guardar la mascota.")
+            from .comun import eliminar_foto_fisica
+            eliminar_foto_fisica(nombre_foto)
+            for nombre in comprobantes:
+                borrar_imagen(nombre, VACUNAS)
+            error_formulario("No se pudo guardar la mascota. Revisa la conexión y que esté aplicada la migración de hogares y vacunas.")
 
         raise web.seeother("/mis_mascotas")
