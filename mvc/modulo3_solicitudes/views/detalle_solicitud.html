@@ -19,7 +19,7 @@ $if hogar:
         <dt>Convivencia</dt><dd>$hogar['otros_animales']</dd>
         <dt>Plan de emergencias</dt><dd>$hogar['plan_emergencia']</dd>
     </dl>
-    <a target="_blank" rel="noopener noreferrer" href="$hogar['ubicacion']['mapa_url']">Revisar ubicación en Google Maps ↗</a>
+    <a target="_blank" rel="noopener noreferrer" href="$hogar['ubicacion']['mapa_url']">Revisar ubicación en Geoapify / OpenStreetMap ↗</a>
     <h2>Evidencia privada del hogar</h2>
     <div class="galeria">
         $for i, foto in enumerate(hogar.get('fotos', [])):

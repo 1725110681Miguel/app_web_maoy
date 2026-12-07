@@ -36,7 +36,7 @@ def listar_disponibles(
         cliente = obtener_cliente()
         consulta = (
             cliente.table("mascotas")
-            .select("*, usuarios!inner(nombre_completo, rol)")
+            .select("*, usuarios!inner(nombre_completo, rol, direccion)")
             .eq("estado_adopcion", "Disponible")
             .order("fecha_publicacion", desc=True)
         )
@@ -46,7 +46,7 @@ def listar_disponibles(
             consulta = consulta.eq("tamano", tamano)
         if ubicacion.strip():
             consulta = consulta.ilike("ubicacion", f"%{ubicacion.strip()}%")
-        if edad_max is not None and edad_max > 0:
+        if edad_max is not None and edad_max >= 0:
             consulta = consulta.lte("edad", edad_max)
 
         return consulta.execute().data or []

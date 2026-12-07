@@ -55,15 +55,15 @@ begin
                and estado_solicitud in ('Pendiente','Aprobada')) then
         raise exception 'Ya tienes una solicitud activa para esta mascota.';
     end if;
-    if (respuestas->>'familia_de_acuerdo')::boolean is not true
-       or (respuestas->>'compromiso_gastos')::boolean is not true
+    if jsonb_typeof(respuestas->'familia_de_acuerdo') is distinct from 'boolean'
+       or jsonb_typeof(respuestas->'compromiso_gastos') is distinct from 'boolean'
        or coalesce(respuestas->>'tipo_vivienda','') not in ('Casa propia','Departamento','Renta')
        or jsonb_typeof(respuestas->'tiene_patio') is distinct from 'boolean' then
         raise exception 'Completa el cuestionario de aptitud.';
     end if;
     insert into solicitudes (id_adoptante,id_mascota,tipo_vivienda,tiene_patio,familia_de_acuerdo,
                              compromiso_gastos,motivo_adopcion,estado_solicitud,fecha_solicitud)
-    values (actor,mascota,respuestas->>'tipo_vivienda',(respuestas->>'tiene_patio')::boolean,true,true,
+    values (actor,mascota,respuestas->>'tipo_vivienda',(respuestas->>'tiene_patio')::boolean,(respuestas->>'familia_de_acuerdo')::boolean,(respuestas->>'compromiso_gastos')::boolean,
             respuestas->>'motivo_adopcion','Pendiente',now())
     returning id_solicitud into solicitud;
     insert into notificaciones (id_usuario,id_solicitud,tipo,mensaje)

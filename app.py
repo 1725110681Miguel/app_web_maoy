@@ -27,6 +27,8 @@ from mvc.modulo3_solicitudes.controllers.estilos import Estilos
 from mvc.modulo3_solicitudes.controllers.lista_solicitudes import ListaSolicitudes
 from mvc.modulo3_solicitudes.controllers.mensajeria_solicitud import MensajeriaSolicitud
 from mvc.modulo3_solicitudes.controllers.programar_cita import ProgramarCita
+from mvc.modulo4_seguimiento.controllers.foto_seguimiento import FotoSeguimiento
+from mvc.modulo4_seguimiento.controllers.chat_seguimiento import ChatSeguimiento
 from mvc.modulo4_seguimiento.controllers.auditar_seguimiento import AuditarSeguimiento
 from mvc.modulo4_seguimiento.controllers.notificar_seguimiento import NotificarSeguimiento
 from mvc.modulo4_seguimiento.controllers.subir_seguimiento import SubirSeguimiento
@@ -66,6 +68,8 @@ urls = (
     "/evaluar_solicitud/(.*)", "EvaluarSolicitud",
     "/programar_cita/(.*)", "ProgramarCita",
     "/mensajeria_solicitud/(.*)", "MensajeriaSolicitud",
+    "/foto_seguimiento/(.*)", "FotoSeguimiento",
+    "/chat_seguimiento/(.*)", "ChatSeguimiento",
     "/subir_seguimiento", "SubirSeguimiento",
     "/subir_seguimiento/(.*)", "SubirSeguimiento",
     "/auditar_seguimiento", "AuditarSeguimiento",

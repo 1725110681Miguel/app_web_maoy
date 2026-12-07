@@ -55,10 +55,24 @@ class SubirSeguimiento:
         if not 10 <= len(comentario) <= 2000 or "\x00" in comentario:
             error_formulario("Describe el estado de salud y cuidados usando entre 10 y 2000 caracteres.")
 
+        from mvc.compartido.validaciones import texto_claro
+        try:
+            texto_claro(comentario, "Reporte de salud", 10, 2000)
+        except ValueError as error:
+            error_formulario(str(error))
         nombre_foto = guardar_foto_seguimiento(datos.get("foto_evidencia"))
         try:
+            from mvc.compartido.conexion import obtener_cliente
+            from .comun import CARPETA_FOTOS_SEGUIMIENTO
+            import mimetypes
+            obtener_cliente().storage.from_("seguimientos-privados").upload(nombre_foto, (CARPETA_FOTOS_SEGUIMIENTO / nombre_foto).read_bytes(), {"content-type": mimetypes.guess_type(nombre_foto)[0] or "image/jpeg"})
             registrar_reporte(usuario["id_usuario"], id_mascota, nombre_foto, comentario)
         except Exception as error:
+            try:
+                from mvc.compartido.conexion import obtener_cliente
+                obtener_cliente().storage.from_("seguimientos-privados").remove([nombre_foto])
+            except Exception:
+                logger.warning("No se pudo limpiar la copia remota del reporte fallido.")
             eliminar_foto_seguimiento(nombre_foto)
             logger.error("Error 12 al registrar reporte de seguimiento (%s).", type(error).__name__)
             raise

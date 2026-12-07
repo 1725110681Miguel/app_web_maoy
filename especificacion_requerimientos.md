@@ -317,3 +317,26 @@ Para la fase de implementación y desarrollo del sistema, los módulos y requeri
 | **Miguel** | **Módulo 3:** Cuestionario, Solicitudes y Comunicación | `RF10`, `RF11`, `RF12`, `RF13`, `RF14`, `RF15`, `RF16` | Cuestionario de aptitud, gestión del ciclo de solicitudes, cancelación, evaluación con motivo, citas presenciales y mensajería segura. |
 | **Yair** | **Módulo 4:** Seguimiento Post-Adopción<br>**Módulo 5:** Administración y Moderación | `RF17`, `RF18`, `RF19`, `RF20` | Reportes fotográficos mensuales, auditoría de bienestar y alertas de maltrato, notificación automática de 30 días y moderación administrativa de cuentas. |
 
+
+
+## Ajustes acordados el 4 de diciembre de 2026
+
+- El adoptante puede usar su ubicación, con permiso del dispositivo, para ordenar mascotas por cercanía al refugio. Ya no escribe una ubicación en el buscador.
+- Las mascotas sin ubicación del refugio aparecen con distancia no disponible. La distancia mostrada es aproximada y en línea recta.
+- Las dos fotos del hogar se toman desde la cámara durante el cuestionario. No se ofrece seleccionar archivos guardados. La captura no demuestra por sí sola que el hogar pertenezca al solicitante.
+- Geoapify permite buscar la dirección y OpenStreetMap muestra el punto. El usuario debe confirmar el domicilio antes de continuar.
+- Si no se permite la cámara o no está disponible, se explica cómo habilitarla; no se puede enviar el cuestionario sin ambas fotos.
+- Se conserva el easter egg mediante el código Konami.
+
+## Seguimiento de salud y comunicación
+
+- El refugio consulta los reportes de sus mascotas adoptadas; administración consulta todos. Cada reporte incluye fotografía y explicación de salud, alimentación, lesiones, enfermedades o cuidados.
+- El adoptante tiene un apartado para enviar reportes y conversar con el refugio después de adoptar.
+- El sistema muestra un recordatorio mensual dentro de la aplicación. Enviar un reporte reinicia el plazo. No se contempla envío por correo ni aviso fuera de la aplicación en esta versión.
+- La conversación es privada entre el refugio y el adoptante correspondiente y se actualiza periódicamente.
+- Se retiran las acciones de alerta de maltrato y dictamen de la pantalla de reportes; se conservan los registros históricos en la base de datos.
+- Las fotos de mascotas se comparten entre los equipos. Las fotos de seguimiento se guardan en almacenamiento privado y requieren acceso autorizado.
+
+
+### Actualización del cuestionario: respuestas sinceras
+El adoptante puede responder Sí o No al acuerdo familiar, compromiso de gastos y permiso de vivienda. El sistema conserva esas respuestas, envía la solicitud como Pendiente y muestra al refugio los puntos que requieren revisión. El refugio decide y registra el motivo de rechazo cuando corresponda. La aplicación valida cantidades, opciones y contenido básico de los textos; no obliga a cambiar una respuesta real para continuar. El consentimiento para compartir evidencias sigue siendo obligatorio. La ubicación utiliza Geoapify y OpenStreetMap.

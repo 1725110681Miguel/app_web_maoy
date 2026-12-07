@@ -1,7 +1,7 @@
 $def with (nombre, csrf, datos={}, error="")
 $var titulo: Cuestionario de aptitud
 <p>Cuéntanos cómo cuidarías a <strong>$nombre</strong>.</p>
-<p class="ayuda">Vivir en departamento o no tener patio no te descalifica. Para continuar necesitas el acuerdo familiar y el compromiso de cubrir alimento y atención veterinaria.</p>
+<p class="ayuda">Vivir en departamento o no tener patio no te descalifica. Responde con sinceridad. Puedes enviar respuestas «No»; el refugio revisará el acuerdo familiar, los gastos y el permiso de vivienda antes de decidir.</p>
 $if error:
     <p class="alerta error" role="alert">$error Se conservaron tus respuestas; vuelve a seleccionar dirección y fotografías.</p>
 <form method="post" enctype="multipart/form-data" data-cuestionario>
@@ -31,11 +31,11 @@ $if error:
     </fieldset><fieldset class="paso-formulario" data-paso><legend>3. Conozcamos su futuro hogar</legend>
     <p>Esta información se comparte con el refugio de esta mascota para revisar tu solicitud. No aparece en el catálogo.</p>
     $:direccion(False)
-    <p class="ayuda">Toma fotos del exterior y del espacio donde vivirá. Evita rostros, documentos y objetos de valor. Puedes usar la cámara ahora o adjuntar fotos si tu dispositivo no permite capturarlas.</p>
+    <p class="ayuda">Toma fotos del exterior y del espacio donde vivirá. Evita rostros, documentos y objetos de valor. Las dos fotos deben tomarse ahora con la cámara de tu dispositivo.</p>
     $for campo, etiqueta in [('foto_exterior', 'Exterior del hogar'), ('foto_espacio', 'Espacio donde vivirá')]:
         <section data-captura>
-            <label>$etiqueta<input type="file" name="$campo" accept="image/jpeg,image/png,image/webp" capture="environment" required data-foto></label>
-            <input type="hidden" name="$(campo)_origen" value="archivo" data-origen>
+            <label>$etiqueta<input type="file" name="$campo" accept="image/jpeg,image/png,image/webp" hidden data-foto></label>
+            <input type="hidden" name="$(campo)_origen" value="" data-origen>
             <button type="button" data-abrir-camara>Tomar foto ahora</button>
             <video playsinline autoplay muted hidden></video>
             <button type="button" data-tomar-foto hidden>Capturar foto</button>

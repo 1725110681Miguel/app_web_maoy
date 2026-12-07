@@ -29,17 +29,15 @@ $var usuario: $usuario
 
     <div class="campo">
         <label for="edad_max">Edad máxima (meses)</label>
-        <input type="number" id="edad_max" name="edad_max" min="1" max="360" value="$filtros['edad_max']" placeholder="Ej. 24">
+        <input type="number" id="edad_max" name="edad_max" min="0" max="360" value="$filtros['edad_max']" placeholder="Ej. 24">
     </div>
 
-    <div class="campo">
-        <label for="ubicacion">Ubicación</label>
-        <input type="text" id="ubicacion" name="ubicacion" value="$filtros['ubicacion']" placeholder="Ciudad o colonia">
-    </div>
-
+    <input type="hidden" name="ubicacion" value="$filtros['ubicacion']">
+    <input type="hidden" name="lat" value="$filtros.get('lat', '')">
+    <input type="hidden" name="lon" value="$filtros.get('lon', '')">
     <div class="campo">
         <button type="button" data-localizar>Usar mi ubicación</button>
-        <p data-geo-status role="status"></p>
+        <p data-geo-status role="status">$filtros['ubicacion']</p>
         <input type="hidden" data-csrf value="$csrf_sesion()">
         <button type="submit" class="btn btn-marino">Filtrar</button>
     </div>
@@ -52,7 +50,7 @@ $else:
     <div class="grid-mascotas">
         $for m in mascotas:
             <article class="tarjeta">
-                <img src="/static/fotos/mascotas/$m['foto']" alt="Foto de $m['nombre']">
+                <img src="$foto_url(m['foto'])" alt="Foto de $m['nombre']">
                 <div class="tarjeta-cuerpo">
                     <div class="tarjeta-titulo">
                         <h2>$m['nombre']</h2>
@@ -61,6 +59,8 @@ $else:
                     <p><strong>Raza:</strong> $m['raza'] · <strong>Tamaño:</strong> $m['tamano']</p>
                     <p><strong>Edad:</strong> $m['edad'] meses</p>
                     <p><strong>Ubicación:</strong> $m['ubicacion']</p>
+                    $if filtros.get('lat'):
+                        <p>$(str(m['distancia_km']) + ' km aproximadamente al refugio' if m.get('distancia_km') is not None else 'Distancia no disponible')</p>
                     <a href="/mascota/$m['enlace']" class="btn btn-primario" style="margin-top: auto;">Ver Ficha</a>
                 </div>
             </article>

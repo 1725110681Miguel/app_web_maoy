@@ -11,6 +11,8 @@ $if filas:
             <p>$f['motivo_rechazo']</p>
         </td><td data-label="Opciones">
         <a href="/detalle_solicitud/$f['enlace']">Ver solicitud y hogar</a>
+        $if f['estado_solicitud'] == 'Aprobada' and not f['activa']:
+            <a href="/mensajeria_solicitud/$f['enlace']">Conversar y dar seguimiento</a>
         $if f['activa']:
             <a href="/mensajeria_solicitud/$f['enlace']">Mensajes</a>
             $if rol == 'Adoptante':

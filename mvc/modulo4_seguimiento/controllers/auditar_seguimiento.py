@@ -36,7 +36,7 @@ class AuditarSeguimiento:
 
         usuario = validar_sesion(["Publicador", "Admin"])
         filtro = str(web.input(filtro="todos").get("filtro", "todos"))
-        solo_alertas = filtro == "alertas"
+        solo_alertas = False
         filas = listar_auditoria(usuario, solo_alertas=solo_alertas)
         for fila in filas:
             fila["enlace"] = firmar(int(fila["id_seguimiento"]))
@@ -44,38 +44,4 @@ class AuditarSeguimiento:
         return str(render.auditar_seguimiento(usuario["rol"], filas, "alertas" if solo_alertas else "todos", False))
 
     def POST(self, enlace: str = "") -> None:
-        if not enlace or enlace.startswith("mascota/"):
-            denegar()
-        id_seguimiento = validar_enlace(enlace)
-        usuario = validar_sesion(["Publicador", "Admin"])
-        datos = formulario()
-
-        detalle_auditoria(usuario, id_seguimiento)
-
-        if usuario["rol"] == "Publicador":
-            if str(datos.get("accion", "")) != "activar_alerta":
-                error_formulario("Acción no autorizada para el rol publicador.")
-            aplicar_auditoria(usuario["id_usuario"], id_seguimiento, activar=True)
-            raise web.seeother("/auditar_seguimiento/" + enlace)
-
-        dictamen = str(datos.get("dictamen_admin", "")).strip()
-        notas = str(datos.get("notas_auditoria", "")).strip()
-        activar_alerta = datos.get("alerta_maltrato") == "si"
-        suspender = datos.get("suspender_adoptante") == "si"
-
-        if dictamen not in DICTAMENES_VALIDOS:
-            error_formulario("Selecciona un dictamen de auditoría válido.")
-        if len(notas) > 2000 or "\x00" in notas:
-            error_formulario("Las notas de auditoría admiten hasta 2000 caracteres.")
-        if (dictamen != "Sin Novedad" or suspender) and not notas:
-            error_formulario("Debes registrar notas de auditoría al emitir un dictamen o suspender una cuenta.")
-
-        aplicar_auditoria(
-            usuario["id_usuario"],
-            id_seguimiento,
-            activar=activar_alerta,
-            dictamen=dictamen,
-            notas=notas,
-            suspender_adoptante=suspender,
-        )
-        raise web.seeother("/auditar_seguimiento/" + enlace)
+        raise web.nomethod()

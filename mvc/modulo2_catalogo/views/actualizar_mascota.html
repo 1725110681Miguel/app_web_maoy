@@ -59,7 +59,7 @@ $var usuario: $usuario
 
     <div class="campo">
         <label>Foto actual</label>
-        <img src="/static/fotos/mascotas/$m['foto']" alt="Foto actual" style="width: 140px; height: 140px; object-fit: cover; border-radius: 8px;">
+        <img src="$foto_url(m['foto'])" alt="Foto actual" style="width: 140px; height: 140px; object-fit: cover; border-radius: 8px;">
         <label for="foto" style="margin-top: 0.5rem;">Cambiar fotografía (opcional)</label>
         <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp">
     </div>

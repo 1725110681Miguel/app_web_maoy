@@ -1,4 +1,5 @@
 import logging
+import json
 
 import web
 
@@ -14,6 +15,10 @@ class MensajeriaSolicitud:
         solicitud = validar_enlace(enlace)
         usuario = validar_sesion(["Adoptante", "Publicador"])
         mensajes = historial(usuario["id_usuario"], solicitud)
+        if web.input(formato="").formato == "json":
+            web.header("Content-Type", "application/json")
+            web.header("Cache-Control", "no-store")
+            return json.dumps(mensajes)
         return render.mensajeria_solicitud(mensajes, csrf())
 
     def POST(self, enlace: str) -> None:

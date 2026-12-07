@@ -10,12 +10,13 @@ except ImportError:  # Python < 3.11
     from typing_extensions import Never
 
 import web
+from mvc.compartido.fotos_publicas import foto_url
 from mvc.compartido.interfaz import navegacion, direccion
 
 from mvc.compartido.seguridad import verificar
 
 logger = logging.getLogger(__name__)
-render = web.template.render(str(Path(__file__).resolve().parents[1] / "views"), base="base", globals={"navegacion": navegacion, "direccion": direccion})
+render = web.template.render(str(Path(__file__).resolve().parents[1] / "views"), base="base", globals={"foto_url": foto_url, "navegacion": navegacion, "direccion": direccion})
 
 
 def validar_enlace(valor: str) -> int:

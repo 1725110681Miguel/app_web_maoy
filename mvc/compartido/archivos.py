@@ -17,6 +17,20 @@ VACUNAS = RAIZ / "static" / "fotos" / "vacunas"
 MAXIMO = 5 * 1024 * 1024
 
 
+def bucket_carpeta(carpeta):
+    if carpeta == PRIVADAS:
+        return "hogares-privados"
+    if carpeta == VACUNAS:
+        return "vacunas-publicas"
+    return None
+
+
+def vacuna_url(nombre):
+    from mvc.compartido.conexion import obtener_cliente
+    return obtener_cliente().storage.from_("vacunas-publicas").get_public_url(Path(str(nombre)).name)
+
+
+
 def guardar_imagen(archivo: Any, carpeta: Path) -> str:
     if not getattr(archivo, "filename", ""):
         raise ValueError("Selecciona una fotografía JPG, PNG o WebP de máximo 5 MB.")
@@ -41,6 +55,15 @@ def guardar_imagen(archivo: Any, carpeta: Path) -> str:
     descriptor = os.open(carpeta / nombre, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600 if carpeta == PRIVADAS else 0o644)
     with os.fdopen(descriptor, "wb") as destino:
         destino.write(salida.getvalue())
+    bucket = bucket_carpeta(carpeta)
+    if bucket:
+        try:
+            from mvc.compartido.conexion import obtener_cliente
+            obtener_cliente().storage.from_(bucket).upload(nombre, salida.getvalue(), {"content-type": "image/jpeg"})
+        except Exception:
+            (carpeta / nombre).unlink(missing_ok=True)
+            logger.error("No se pudo guardar la fotografía en almacenamiento compartido.")
+            raise ValueError("No se pudo guardar la foto. Intenta de nuevo o revisa la configuración del almacenamiento.") from None
     return nombre
 
 
@@ -61,10 +84,16 @@ class EvidenciaHogar:
         if not indice.isdigit() or int(indice) >= len(fotos):
             raise web.notfound()
         nombre = fotos[int(indice)]["archivo"]
-        if not re.fullmatch(r"[a-f0-9]{48}\.jpg", nombre) or not (PRIVADAS / nombre).is_file():
+        if not re.fullmatch(r"[a-f0-9]{48}\.jpg", nombre):
             raise web.notfound()
         web.header("Content-Type", "image/jpeg")
         web.header("Cache-Control", "private, no-store")
         web.header("X-Content-Type-Options", "nosniff")
         web.header("Referrer-Policy", "no-referrer")
-        return (PRIVADAS / nombre).read_bytes()
+        if (PRIVADAS / nombre).is_file():
+            return (PRIVADAS / nombre).read_bytes()
+        try:
+            from mvc.compartido.conexion import obtener_cliente
+            return obtener_cliente().storage.from_("hogares-privados").download(nombre)
+        except Exception:
+            raise web.notfound() from None

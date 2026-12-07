@@ -50,7 +50,7 @@ def ejecutar(nombre: str, parametros: dict[str, Any]) -> Any:
         return obtener_cliente().rpc(nombre, parametros).execute().data
     except APIError as error:
         if error.code in ("PGRST202", "42703"):
-            raise web.HTTPError("503 Service Unavailable", {"Content-Type": "text/plain; charset=utf-8"}, "Falta aplicar la actualización de base de datos de hogares y vacunas. La solicitud no se ha enviado.")
+            raise web.HTTPError("503 Service Unavailable", {"Content-Type": "text/plain; charset=utf-8"}, "Falta aplicar la actualización de base de datos correspondiente. Revisa los archivos SQL de hogares/vacunas y chat/salud. La operación no se completó.")
         if error.code == "P0001":
             raise web.HTTPError("409 Conflict", {"Content-Type": "text/plain; charset=utf-8"}, error.message)
         logger.error("Error 04 en %s (%s).", nombre, error.code)

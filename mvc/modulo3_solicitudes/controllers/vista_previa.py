@@ -3,10 +3,11 @@ from pathlib import Path
 from typing import Any
 
 import web
+from mvc.compartido.fotos_publicas import foto_url
 from mvc.compartido.interfaz import navegacion, direccion
 
 logger = logging.getLogger(__name__)
-render = web.template.render(str(Path(__file__).resolve().parents[1] / "views"), globals={"navegacion": navegacion, "direccion": direccion})
+render = web.template.render(str(Path(__file__).resolve().parents[1] / "views"), globals={"foto_url": foto_url, "navegacion": navegacion, "direccion": direccion})
 
 
 class VistaPrevia:

@@ -15,7 +15,7 @@ begin
     end if;
     if jsonb_array_length(respuestas->'evaluacion_hogar'->'fotos') <> 2
        or respuestas->'evaluacion_hogar'->>'consentimiento' is distinct from 'true'
-       or respuestas->'evaluacion_hogar'->>'permiso_vivienda' is distinct from 'true' then
+       or jsonb_typeof(respuestas->'evaluacion_hogar'->'permiso_vivienda') is distinct from 'boolean' then
         raise exception 'Completa la evidencia y los permisos del hogar.';
     end if;
     perform maow_enviar(actor, mascota, respuestas);

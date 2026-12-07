@@ -1,120 +1,63 @@
 # AdoPetMyao
+### Geoapify (actualización del 4 de diciembre)
 
-Aplicación web para la adopción responsable de perros y gatos.
+1. Entrar a https://myprojects.geoapify.com y crear una cuenta.
+2. Elegir Create project y nombrarlo AdoPetMyao.
+3. Abrir API keys y copiar la clave del proyecto.
+4. Agregar en el archivo .env: `GEOAPIFY_API_KEY=tu_clave`.
+5. Reiniciar la aplicación. No compartir la clave en el chat ni subirla a Git.
 
-## Actualización de diseño, domicilios y evidencia — 3 de diciembre de 2026
+Ya no se necesitan claves de Google. La clave se utiliza desde el servidor.
+Los mapas se muestran con OpenStreetMap y las direcciones se consultan con
+Geoapify. La guía oficial está en https://www.geoapify.com/get-started-with-maps-api/.
+La búsqueda se realiza por botón, con un máximo de 30 consultas por minuto por
+proceso. Las coincidencias sin calle, número o suficiente precisión no se
+aceptan como domicilio verificado. Esto no acredita que la persona viva allí.
 
-La portada incluye inicio de sesión e ilustración propia. Los cinco módulos usan
-`static/css/estilos.css` y una navegación compartida por rol. El refugio entra a
-Mis mascotas; el adoptante entra al catálogo con filtros persistentes en la URL.
-No se pide domicilio al crear una cuenta de adoptante: se solicita al iniciar
-una adopción, mediante un cuestionario de tres pasos con el plan de cuidados y dos fotografías privadas del hogar.
+En el catálogo solo está el botón Usar mi ubicación. Las mascotas se ordenan
+por distancia en línea recta al refugio, cuando su dirección registrada contiene
+coordenadas de OpenStreetMap. Las publicaciones de refugios antiguos sin esas
+coordenadas aparecen después con distancia no disponible; deben actualizarse
+sus domicilios antes de poder calcular su cercanía. No son distancias por carretera.
 
-### Activación de la base de datos
+Para tomar las fotos del hogar, abre la app en localhost en tu computadora o con HTTPS en el celular y permite la cámara. No hay selector de archivos.
 
-Aplicar `sql/20261203_hogares_vacunas.sql` en el SQL Editor del proyecto Supabase
-correcto, después de la instalación original de `sql/modulo3.sql`. Esta migración
-no se ha ejecutado desde esta revisión. Agrega `mascotas.cuidados`,
-`mascotas.fotos_vacunas`, `solicitudes.evaluacion_hogar` y el RPC
-`adopet_enviar_v2`, que guarda la solicitud y la evidencia en una misma transacción
-utilizando las validaciones y bloqueos del RPC anterior. No borra registros.
+## Correcciones y seguimiento de salud — 4 de diciembre
 
-Mientras no se aplique, las nuevas publicaciones y solicitudes con evidencia no
-podrán guardarse. El sistema informa el fallo; no simula un envío exitoso.
-Los registros anteriores siguen siendo legibles aunque no tengan evidencia.
+- La conexión a Geoapify verifica los certificados con certifi. Se comprobó una consulta real con respuesta correcta; no se desactiva la seguridad HTTPS. Reiniciar Python para cargar el cambio.
+- Las fotos de mascotas nuevas se comparten en el bucket público mascotas-publicas de Supabase. Las dos fotos existentes en esta computadora ya se copiaron allí. El 7 de diciembre se recuperó la foto pendiente del compañero y se verificaron las cuatro fotos actuales en Supabase.
+- Los reportes de salud se comparten en seguimientos-privados. Solo el adoptante correspondiente, el refugio dueño y administración pueden consultar sus fotos mediante la aplicación.
+- Ejecutar sql/20261204_chat_salud.sql en Supabase para activar el chat posterior a la adopción, los nuevos reportes y el registro de la fecha real de adopción. No se ejecutó automáticamente. Los datos anteriores no se borran.
+- El aviso mensual se muestra dentro de la aplicación al navegar: se calcula desde el último reporte o la fecha de adopción. Para adopciones antiguas sin fecha ni reporte, se solicita un primer reporte. No envía correos, mensajes de celular ni notificaciones cuando la aplicación está cerrada.
+- El chat se actualiza cada diez segundos mientras su pestaña está visible. Solo participan el adoptante de la solicitud y el refugio propietario; solicitudes rechazadas o canceladas no permiten conversar.
+- Se retiraron los controles de maltrato y suspensión desde los reportes. Administración conserva su módulo de cuentas. Los reportes se ordenan del más reciente al más antiguo.
+- Se quitaron las tres tarjetas de resumen y el botón duplicado Nueva Publicación de Mis mascotas. Los accesos del menú siguen disponibles, incluido Publicar mascota y el easter egg.
 
-### Google Maps
 
-El equipo eligió utilizar su cuenta existente de Google Maps Platform. En `.env`
-agregar estas variables, sin subir las claves a Git:
+## Publicar los cambios en Render — 7 de diciembre
 
-```dotenv
-GOOGLE_MAPS_API_KEY=clave_del_servidor_para_geocoding
-GOOGLE_MAPS_EMBED_KEY=clave_del_navegador_para_maps_embed
-```
+1. Subir a GitHub los cambios revisados del proyecto, incluidos los archivos Python nuevos y requirements.txt. No subir .env, sesiones ni datos_privados. Render debe estar conectado a esa misma rama.
+2. En Render, abrir el servicio y entrar a Environment. Agregar o comprobar GEOAPIFY_API_KEY, SUPABASE_URL, SUPABASE_KEY y SECRET_KEY con los valores del proyecto. SUPABASE_KEY debe ser la clave de servidor, nunca se coloca en HTML. Conservar SECRET_KEY estable. Agregar COOKIE_SEGURA=true para HTTPS.
+3. En Settings, usar Build Command: `pip install -r requirements.txt` y Start Command: `python3 app.py 0.0.0.0:$PORT`.
+4. Guardar con Save, rebuild, and deploy después de que los cambios estén en GitHub. Si ya están las variables, usar Manual Deploy > Deploy latest commit.
+5. Abrir el enlace HTTPS de Render. Permitir ubicación al tocar Usar mi ubicación; permitir cámara al tomar las fotos del hogar. Si se rechazaron antes, cambiar los permisos del sitio desde el navegador y recargar.
 
-Habilitar Geocoding API para la clave del servidor y restringirla a esa API y a
-las IP de salida del servidor cuando corresponda. Habilitar Maps Embed API para
-la segunda clave y restringirla a los orígenes del sitio. La segunda clave es
-pública por diseño y debe ser distinta de la clave privada del servidor. Ajustar
-cuotas y facturación en la cuenta de Google del equipo. Reiniciar la aplicación
-tras cambiar `.env`.
+Las fotos de mascotas y vacunas se guardan en Supabase (mascotas-publicas y vacunas-publicas). Las fotos del hogar se guardan en hogares-privados y solo se entregan después de comprobar el usuario y la solicitud. Los reportes usan seguimientos-privados. Los cuatro buckets están preparados en el proyecto Supabase local configurado; si Render usa OTRO proyecto Supabase, habrá que preparar sus buckets y migraciones allí también. No cambiar a públicos los buckets privados.
 
-La clave Embed es opcional: sin ella aparece un enlace para revisar el punto en
-Google Maps; con ella también se muestra el mapa dentro del formulario.
-La geocodificación sí necesita `GOOGLE_MAPS_API_KEY`. No se configuraron claves ni
-se contrataron servicios automáticamente. La búsqueda es por botón, con límite
-de 30 consultas por minuto por proceso y dos segundos entre consultas de sesión.
-Para varios procesos, complementar con las cuotas de Google y un límite en el proxy.
+El disco normal de Render se borra en reinicios y publicaciones. Las nuevas fotos ya se guardan fuera de ese disco. Las sesiones actuales sí son locales: después de una publicación puede ser necesario iniciar sesión otra vez. Esta configuración presupone una sola instancia.
 
-El servidor comprueba que la selección provenga de una consulta de esa sesión,
-que no tenga más de una hora, que el texto no se haya modificado, que exista
-calle y número y que no sea una coincidencia parcial o solo aproximada. Esto es
-una coincidencia cartográfica, no una prueba de residencia ni un dictamen de
-bienestar animal. Los domicilios sin número o no identificados no se verifican
-automáticamente. El refugio debe revisar el caso con la persona.
+Prueba final en Render: publicar una mascota de prueba con foto y vacuna, verla desde otro dispositivo, enviar una solicitud con fotos de cámara y revisar esas fotos desde el refugio. Volver a publicar el servicio y comprobar que siguen visibles. Revisar también que otra cuenta no pueda abrir evidencias de hogares ajenos. El catálogo necesita que los refugios tengan coordenadas registradas para ordenar por cercanía.
 
-Se conserva la dirección escrita por la persona, el identificador del lugar y
-la fecha de consulta; no se almacena indefinidamente la respuesta completa de
-Google ni sus coordenadas en la solicitud. Las opciones temporales se mantienen
-en la sesión. La página de privacidad y las condiciones de uso están disponibles
-en `/privacidad` y `/terminos`; completar el contacto del responsable antes de
-publicar fuera del entorno académico.
+La consulta real de Geoapify y las cuatro fotos se verificaron desde esta computadora; aún falta comprobar la URL pública de Render. Configurar .env local no configura automáticamente Render.
 
-Documentación de integración:
-- https://developers.google.com/maps/documentation/geocoding/requests-geocoding
-- https://developers.google.com/maps/documentation/embed/embedding-map
-- https://developers.google.com/maps/documentation/geocoding/policies
+Referencias: https://render.com/docs/configure-environment-variables y https://render.com/docs/disks
 
-### Fotografías y uso en dispositivos
+## Cuestionarios y versión publicada — 7 de diciembre
 
-Instalar las dependencias con `python3 -m pip install -r requirements.txt`.
-Pillow comprueba el contenido, limita cada foto a 5 MB y 20 megapíxeles, la
-recodifica a JPEG y retira metadatos. Las fotos del hogar se guardan en
-`datos_privados/hogares`, fuera de `static`, con acceso solo al adoptante de la
-solicitud y al refugio propietario. Los comprobantes de vacunas (hasta tres)
-se guardan en `static/fotos/vacunas` y aparecen en la ficha de la mascota.
-Al editar, nuevas fotos de vacunas reemplazan a las anteriores; no adjuntar
-archivos conserva los comprobantes existentes.
+El sitio https://app-web-maoy.onrender.com todavía mostraba textos de Google Maps en /registro y static/js/experiencia.js durante la revisión. Esta carpeta usa Geoapify. Verificar en Render que el repositorio sea 1725110681Miguel/app_web_maoy, la rama main y que se haya publicado el commit que incluye los cambios locales. Cambiar variables no actualiza archivos que no se hayan subido a GitHub. En Environment usar GEOAPIFY_API_KEY; las variables antiguas GOOGLE_MAPS_API_KEY o GOOGLE_MAPS_EMBED_KEY ya no se utilizan y pueden eliminarse. No copiar una clave de Google bajo el nombre de Geoapify.
 
-Respaldar y persistir esos directorios junto con la base de datos. No están en
-Git. En un alojamiento con disco efímero se necesita un volumen persistente o
-adaptar el almacenamiento a un servicio privado antes de desplegar. Las
-solicitudes cerradas conservan evidencia; no existe todavía una política de
-borrado automático de fotos ni de borradores abandonados.
+Antes de publicar el nuevo cuestionario, ejecutar sql/20261207_respuestas_sinceras.sql en el SQL Editor de Supabase. Este archivo actualiza las funciones existentes de envío: acepta y conserva Sí y No, mantiene la solicitud Pendiente y notifica al refugio. Requiere las migraciones anteriores. No modifica solicitudes históricas ni rechaza automáticamente. No se ejecutó desde este chat.
 
-Para cámara y ubicación, usar `http://localhost:8080` en la computadora o un
-sitio HTTPS desde el celular. `0.0.0.0` sirve como dirección de escucha, pero no
-es la URL recomendada para estas funciones. La cámara usa permiso explícito,
-se detiene después de capturar y ofrece adjuntar archivos cuando no está
-disponible. Su origen se muestra como declarado: no se afirma que una captura
-sea imposible de falsificar. La ubicación del catálogo detecta la ciudad y
-requiere pulsar Filtrar; no calcula distancias entre refugios.
+Luego subir los cambios a GitHub y usar Manual Deploy > Deploy latest commit en Render. Confirmar que el registro diga Geoapify / OpenStreetMap. Probar una solicitud con No en familia y gastos, comprobar la confirmación y abrirla con el refugio para rechazarla indicando el motivo. El consentimiento para compartir fotos sigue siendo obligatorio; el permiso de vivienda admite No para revisión del refugio.
 
-### Verificación
-
-```sh
-python3 -m unittest discover -s tests -v
-python3 -m unittest mvc.modulo4_seguimiento.test_modulo4 mvc.modulo5_administracion.test_modulo5 -v
-node --check static/js/experiencia.js
-```
-
-Se verificaron 28 pruebas nuevas y 16 de seguimiento/administración. Estas
-últimas se actualizaron para apuntar al CSS compartido después de la eliminación
-de sus archivos anteriores. También se revisaron ocho pantallas en navegador a
-1440 y 390 píxeles, filtros, cambio de rol del registro, selección e invalidación
-de dirección, cámara simulada y geolocalización simulada. Los servicios externos
-se sustituyeron por respuestas controladas; esto no prueba la cuenta real de
-Google ni la migración en Supabase.
-
-Después de configurar y aplicar SQL, comprobar con cuentas de prueba:
-1. Crear adoptante sin dirección y refugio con dirección seleccionada en Maps.
-2. Publicar mascota con cartilla y comprobar su ficha; editar conservando y
-   reemplazando las fotografías.
-3. Seleccionar filtros, detectar ciudad, filtrar y comprobar que se conservan.
-4. Completar cuestionario, dirección y ambas fotos; confirmar el envío.
-5. Revisar la evidencia desde el refugio, aprobar/rechazar y verificar avisos,
-   mensajería y cita con los flujos existentes.
-6. Intentar abrir una foto privada desde una tercera cuenta y sin sesión: debe
-   denegarse. Comprobar también firma manipulada, imagen inválida y permiso de
-   cámara/ubicación denegado.
+Se validan edades de 0 a 360 meses y horas de 0 a 24, opciones válidas, longitud de respuestas y textos sin contenido básico. No se rechazan las respuestas por expresar una situación negativa real. Estas reglas no certifican la veracidad ni comprenden automáticamente todas las incoherencias: la evaluación corresponde al refugio.

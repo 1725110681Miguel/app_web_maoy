@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .code-crawler/
 .vscode/
+tungtung sahur.py
 
 *.log
 

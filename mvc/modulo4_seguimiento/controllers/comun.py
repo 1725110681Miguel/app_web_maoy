@@ -15,17 +15,18 @@ except ImportError:  # Python < 3.11
     from typing_extensions import Never
 
 import web
+from mvc.compartido.fotos_publicas import foto_url
 from mvc.compartido.interfaz import navegacion
 
 from mvc.compartido.seguridad import verificar
 
 logger = logging.getLogger(__name__)
 RAIZ_PROYECTO = Path(__file__).resolve().parents[3]
-CARPETA_FOTOS_SEGUIMIENTO = RAIZ_PROYECTO / "static" / "fotos" / "seguimientos"
+CARPETA_FOTOS_SEGUIMIENTO = RAIZ_PROYECTO / "datos_privados" / "seguimientos"
 EXTENSIONES_PERMITIDAS = {".jpg", ".jpeg", ".png", ".webp"}
 TAMANO_MAXIMO_BYTES = 5 * 1024 * 1024
 
-render = web.template.render(str(Path(__file__).resolve().parents[1] / "views"), base="base", globals={"navegacion": navegacion})
+render = web.template.render(str(Path(__file__).resolve().parents[1] / "views"), base="base", globals={"foto_url": foto_url, "navegacion": navegacion})
 
 
 def validar_enlace(valor: str) -> int:

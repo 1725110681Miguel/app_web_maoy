@@ -5,7 +5,7 @@ $var usuario: $usuario
 
 <section class="detalle-contenedor">
     <div>
-        <img src="/static/fotos/mascotas/$m['foto']" alt="Fotografía de $m['nombre']" class="detalle-foto">
+        <img src="$foto_url(m['foto'])" alt="Fotografía de $m['nombre']" class="detalle-foto">
     </div>
 
     <div>
@@ -36,7 +36,7 @@ $var usuario: $usuario
         $if m.get('fotos_vacunas'):
             <div class="galeria">
                 $for foto in m['fotos_vacunas']:
-                    <a href="/static/fotos/vacunas/$foto" target="_blank" rel="noopener"><img src="/static/fotos/vacunas/$foto" loading="lazy" alt="Comprobante de vacunación de $m['nombre']"></a>
+                    <a href="$vacuna_url(foto)" target="_blank" rel="noopener"><img src="$vacuna_url(foto)" loading="lazy" alt="Comprobante de vacunación de $m['nombre']"></a>
             </div>
         $else:
             <p>El refugio todavía no ha adjuntado comprobantes.</p>

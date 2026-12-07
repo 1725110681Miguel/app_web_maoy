@@ -7,8 +7,8 @@ logger = logging.getLogger(__name__)
 
 
 def historial(actor: int, solicitud: int) -> list[dict[str, Any]]:
-    return ejecutar("maow_chat", {"actor": actor, "solicitud": solicitud, "texto": None})
+    return ejecutar("adopet_chat_salud", {"actor": actor, "solicitud": solicitud, "texto": None})
 
 
 def enviar(actor: int, solicitud: int, contenido: str) -> None:
-    ejecutar("maow_chat", {"actor": actor, "solicitud": solicitud, "texto": contenido})
+    ejecutar("adopet_chat_salud", {"actor": actor, "solicitud": solicitud, "texto": contenido})

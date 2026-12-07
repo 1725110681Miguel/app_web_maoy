@@ -15,6 +15,8 @@ except ImportError:  # Python < 3.11
     from typing_extensions import Never
 
 import web
+from mvc.compartido.fotos_publicas import foto_url
+from mvc.compartido.archivos import vacuna_url
 from mvc.compartido.interfaz import navegacion
 
 from mvc.compartido.seguridad import verificar
@@ -50,7 +52,7 @@ def rol_usuario(valor: Any) -> str:
 render = web.template.render(
     str(Path(__file__).resolve().parents[1] / "views"),
     base="base",
-    globals={"navegacion": navegacion, "csrf_sesion": csrf_sesion, "rol_usuario": rol_usuario},
+    globals={"vacuna_url": vacuna_url, "foto_url": foto_url, "navegacion": navegacion, "csrf_sesion": csrf_sesion, "rol_usuario": rol_usuario},
 )
 
 
@@ -94,7 +96,14 @@ def guardar_foto_mascota(archivo_input: Any) -> str | None:
 
     from mvc.compartido.archivos import guardar_imagen
     try:
-        return guardar_imagen(archivo_input, CARPETA_FOTOS)
+        nombre = guardar_imagen(archivo_input, CARPETA_FOTOS)
+        from mvc.compartido.fotos_publicas import compartir_foto
+        try:
+            compartir_foto(nombre, CARPETA_FOTOS / nombre)
+        except Exception:
+            (CARPETA_FOTOS / nombre).unlink(missing_ok=True)
+            error_formulario("No se pudo compartir la fotografía. Revisa la conexión y el almacenamiento de Supabase.")
+        return nombre
     except ValueError as error:
         error_formulario(str(error))
 

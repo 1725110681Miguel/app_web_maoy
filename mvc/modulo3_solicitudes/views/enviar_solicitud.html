@@ -4,7 +4,8 @@ $var titulo: Confirmar solicitud
 <dl>
     <dt>Vivienda</dt><dd>$respuestas['tipo_vivienda']</dd>
     <dt>Patio seguro</dt><dd>$("Sí" if respuestas["tiene_patio"] else "No")</dd>
-    <dt>Acuerdo familiar y compromiso de gastos</dt><dd>Confirmados</dd>
+    <dt>Acuerdo familiar</dt><dd>$("Sí" if respuestas["familia_de_acuerdo"] else "No")</dd>
+    <dt>Compromiso de gastos</dt><dd>$("Sí" if respuestas["compromiso_gastos"] else "No")</dd>
     <dt>Motivo</dt><dd>$(respuestas["motivo_adopcion"] or "Sin especificar")</dd>
 </dl>
 $ hogar = respuestas.get('evaluacion_hogar') or {}
@@ -12,12 +13,13 @@ $if hogar:
     <h2>Su futuro hogar</h2>
     <dl>
         <dt>Dirección localizada</dt><dd>$hogar['ubicacion']['direccion']</dd>
+        <dt>Permiso de vivienda</dt><dd>$("Sí" if hogar.get("permiso_vivienda") else "No")</dd>
         <dt>Tiempo sin compañía</dt><dd>$hogar['horas_solo'] horas al día</dd>
         <dt>Rutina de cuidados</dt><dd>$hogar['plan_cuidados']</dd>
         <dt>Seguridad del espacio</dt><dd>$hogar['seguridad_hogar']</dd>
         <dt>Convivencia</dt><dd>$hogar['otros_animales']</dd>
         <dt>Plan de emergencias</dt><dd>$hogar['plan_emergencia']</dd>
     </dl>
-    <a target="_blank" rel="noopener noreferrer" href="$hogar['ubicacion']['mapa_url']">Revisar ubicación en Google Maps ↗</a>
+    <a target="_blank" rel="noopener noreferrer" href="$hogar['ubicacion']['mapa_url']">Revisar ubicación en Geoapify / OpenStreetMap ↗</a>
     <p>Se adjuntan $len(hogar.get('fotos', [])) fotos privadas para el refugio. Revisa tus datos antes de enviar.</p>
 <form method="post"><input type="hidden" name="csrf" value="$csrf"><button>Enviar solicitud al publicador</button></form>

@@ -1,6 +1,8 @@
 $def with (fila, csrf)
 $var titulo: Evaluar solicitud
 <p>Solicitud para adoptar a <strong>$fila['mascotas']['nombre']</strong>.</p>
+$if not fila["familia_de_acuerdo"] or not fila["compromiso_gastos"] or (fila.get("evaluacion_hogar") or {}).get("permiso_vivienda") is False:
+    <p class="alerta" role="status">Revisa esta solicitud con atención: hay respuestas negativas sobre el acuerdo familiar, los gastos o el permiso de vivienda. Puedes rechazarla indicando el motivo. La decisión corresponde al refugio.</p>
 <dl>
     <dt>Vivienda</dt><dd>$fila['tipo_vivienda']</dd>
     <dt>Patio seguro</dt><dd>$("Sí" if fila["tiene_patio"] else "No")</dd>
@@ -13,13 +15,14 @@ $if hogar:
     <h2>Su futuro hogar</h2>
     <dl>
         <dt>Dirección localizada</dt><dd>$hogar['ubicacion']['direccion']</dd>
+        <dt>Permiso de vivienda</dt><dd>$("Sí" if hogar.get("permiso_vivienda") else "No")</dd>
         <dt>Tiempo sin compañía</dt><dd>$hogar['horas_solo'] horas al día</dd>
         <dt>Rutina de cuidados</dt><dd>$hogar['plan_cuidados']</dd>
         <dt>Seguridad del espacio</dt><dd>$hogar['seguridad_hogar']</dd>
         <dt>Convivencia</dt><dd>$hogar['otros_animales']</dd>
         <dt>Plan de emergencias</dt><dd>$hogar['plan_emergencia']</dd>
     </dl>
-    <a target="_blank" rel="noopener noreferrer" href="$hogar['ubicacion']['mapa_url']">Revisar ubicación en Google Maps ↗</a>
+    <a target="_blank" rel="noopener noreferrer" href="$hogar['ubicacion']['mapa_url']">Revisar ubicación en Geoapify / OpenStreetMap ↗</a>
     <h2>Evidencia privada del hogar</h2>
     <div class="galeria">
         $for i, foto in enumerate(hogar.get('fotos', [])):

@@ -61,19 +61,21 @@ for (const zona of document.querySelectorAll('[data-direccion]')) {
 for (const boton of document.querySelectorAll('[data-localizar]')) {
     boton.addEventListener('click', () => {
         const estado = document.querySelector('[data-geo-status]');
-        if (!window.isSecureContext || !navigator.geolocation) {estado.textContent = 'Para usar ubicación abre la app con HTTPS o localhost. También puedes escribir tu ciudad.';return;}
-        if (!window.confirm('Se consultará tu ubicación con Google Maps para obtener tu ciudad. ¿Continuar?')) return;
+        if (!window.isSecureContext || !navigator.geolocation) {estado.textContent = 'Para usar ubicación abre la app con HTTPS o localhost. Activa los permisos de ubicación para ordenar por cercanía.';return;}
+        if (!window.confirm('Se consultará tu ubicación con Geoapify para obtener tu ciudad. ¿Continuar?')) return;
         boton.disabled = true;estado.textContent = 'Solicitando ubicación…';
         navigator.geolocation.getCurrentPosition(async posicion => {
             try {
                 const filas = await consultarMapa({lat:posicion.coords.latitude,lon:posicion.coords.longitude,consentimiento:'si'});
                 const ciudad = filas[0]?.ciudad;
-                if (!ciudad) throw new Error('No pudimos identificar tu ciudad. Escríbela manualmente.');
+                if (!ciudad) throw new Error('No pudimos identificar tu ciudad. Intenta nuevamente.');
                 document.querySelector('[name="ubicacion"]').value = ciudad;
+                document.querySelector('[name="lat"]').value = posicion.coords.latitude;
+                document.querySelector('[name="lon"]').value = posicion.coords.longitude;
                 estado.textContent = `Ciudad detectada: ${ciudad}. Pulsa Filtrar para aplicar.`;
             } catch(error) {estado.textContent = error.message;}
             finally {boton.disabled = false;}
-        }, () => {estado.textContent = 'No se pudo obtener la ubicación. Puedes escribir tu ciudad manualmente.';boton.disabled = false;}, {enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+        }, () => {estado.textContent = 'No se pudo obtener la ubicación. Revisa los permisos e intenta de nuevo.';boton.disabled = false;}, {enableHighAccuracy:false,timeout:12000,maximumAge:60000});
     });
 }
 for (const zona of document.querySelectorAll('[data-captura]')) {
@@ -91,11 +93,11 @@ for (const zona of document.querySelectorAll('[data-captura]')) {
     zona.querySelector('[data-abrir-camara]').addEventListener('click', async () => {
         detener();
         try {
-            if(!navigator.mediaDevices?.getUserMedia) throw new Error('La cámara requiere HTTPS o localhost. Puedes adjuntar una foto con el selector de archivos.');
+            if(!navigator.mediaDevices?.getUserMedia) throw new Error('La cámara requiere HTTPS o localhost. Abre la aplicación en HTTPS o localhost para tomar la foto.');
             flujo = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
             video.srcObject = flujo;video.hidden = false;capturar.hidden = false;cerrar.hidden = false;
             estado.textContent = 'Encuadra el espacio sin mostrar personas ni documentos.';
-        } catch(error) {estado.textContent = error.name === 'NotAllowedError' ? 'No se autorizó la cámara. Puedes adjuntar una foto.' : error.message;}
+        } catch(error) {estado.textContent = error.name === 'NotAllowedError' ? 'No se autorizó la cámara. Autoriza el acceso a la cámara para continuar.' : error.message;}
     });
     capturar.addEventListener('click', () => {
         if(!video.videoWidth) {estado.textContent='Espera a que aparezca la imagen de la cámara.';return;}
@@ -142,6 +144,8 @@ if(cuestionario) {
     });
     cuestionario.noValidate=true;
     cuestionario.addEventListener('submit',evento=>{
+        const falta = [...cuestionario.querySelectorAll('[data-foto]')].find(c=>!c.files.length);
+        if(falta){evento.preventDefault();mostrarPaso(2);falta.closest('[data-captura]').querySelector('[data-camara-status]').textContent='Toma esta fotografía antes de enviar.';falta.closest('[data-captura]').querySelector('[data-abrir-camara]').focus();return;}
         const invalido=[...cuestionario.querySelectorAll('input,select,textarea')].find(c=>!c.checkValidity());
         if(invalido){evento.preventDefault();const indice=pasos.indexOf(invalido.closest('[data-paso]'));if(indice>=0)mostrarPaso(indice);invalido.reportValidity();}
     });
@@ -161,4 +165,18 @@ for(const imagen of document.querySelectorAll('.tarjeta img, .detalle-foto')) {
     const alternativa = () => {if(!imagen.dataset.alternativa){imagen.dataset.alternativa='si';imagen.src='/static/imagenes/companeros.svg';imagen.alt='Ilustración de mascota; fotografía no disponible';}};
     imagen.addEventListener('error',alternativa);
     if(imagen.complete && imagen.naturalWidth===0)alternativa();
+}
+
+const chat = document.querySelector('[data-chat]');
+if(chat){
+    async function refrescarChat(){
+        if(document.hidden)return;
+        try{
+            const r=await fetch(location.pathname+'?formato=json');if(!r.ok)throw Error();
+            const mensajes=await r.json();const lista=document.createDocumentFragment();
+            for(const m of mensajes){const li=document.createElement('li');li.className=m.propio?'propio':'recibido';const quien=document.createElement('strong');quien.textContent=m.propio?'Tú':'Contacto';const texto=document.createElement('p');texto.textContent=m.contenido;const fecha=document.createElement('small');fecha.textContent=m.fecha_envio+(m.propio?(m.leido?' · Leído':' · Enviado'):'');li.append(quien,texto,fecha);lista.append(li);}
+            chat.replaceChildren(lista);document.querySelector('[data-chat-estado]').textContent='Conversación actualizada';
+        }catch{document.querySelector('[data-chat-estado]').textContent='No se pudo actualizar. Reintenta recargando la página.';}
+    }
+    setInterval(refrescarChat,10000);
 }

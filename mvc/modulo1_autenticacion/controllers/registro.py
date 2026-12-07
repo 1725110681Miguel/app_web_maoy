@@ -32,6 +32,16 @@ def validar(datos: Dict[str, str]) -> List[str]:
         errores.append("Escribe un teléfono válido (solo números, de 8 a 20 caracteres).")
     if datos["rol"] and datos["rol"] not in ROLES:
         errores.append("Elige un tipo de cuenta válido.")
+    from mvc.compartido.validaciones import texto_claro
+    if datos["nombre_completo"]:
+        try:
+            texto_claro(datos["nombre_completo"], "Nombre completo", 2, 150)
+        except ValueError as error:
+            errores.append(str(error))
+    if datos["telefono"]:
+        digitos = re.sub(r"\D", "", datos["telefono"])
+        if not 8 <= len(digitos) <= 15 or len(set(digitos)) < 2:
+            errores.append("El teléfono debe tener de 8 a 15 dígitos y no un mismo número repetido.")
     return errores
 
 

@@ -1,4 +1,5 @@
 import web
+from mvc.compartido.validaciones import texto_claro, entero_rango
 from .salud import datos_cuidado, fotos_vacunas
 from mvc.compartido.archivos import VACUNAS, borrar_imagen
 
@@ -39,12 +40,14 @@ class PublicarMascota:
             error_formulario("Las descripciones admiten hasta 1500 caracteres.")
         if especie not in ("Perro", "Gato") or tamano not in ("Chico", "Mediano", "Grande"):
             error_formulario("Especie o tamaño no válidos.")
-        if not edad_str.isdigit() or not (0 <= int(edad_str) <= 360):
+        if not entero_rango(edad_str, 0, 360):
             error_formulario("La edad en meses debe estar entre 0 y 360.")
 
         if not getattr(datos.get("foto"), "filename", ""):
             error_formulario("Adjunta una fotografía de la mascota.")
         try:
+            for valor, etiqueta, limite in ((nombre, "Nombre", 80), (raza, "Raza", 50), (ubicacion, "Ubicación", 100), (personalidad, "Personalidad", 1500), (salud, "Salud", 1500), (vacunas, "Vacunas", 1500)):
+                texto_claro(valor, etiqueta, 2, limite)
             cuidados = datos_cuidado(datos)
             comprobantes = fotos_vacunas(datos)
         except ValueError as error:

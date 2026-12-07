@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import calendar
 from datetime import datetime, timezone
 from typing import Any, TypedDict
 
@@ -47,6 +48,8 @@ def ejecutar(nombre: str, parametros: dict[str, Any]) -> Any:
     try:
         return obtener_cliente().rpc(nombre, parametros).execute().data
     except APIError as error:
+        if error.code == "PGRST202":
+            raise web.HTTPError("503 Service Unavailable", {}, "Falta aplicar sql/20261204_chat_salud.sql en Supabase. El reporte no se guardó.")
         if error.code == "P0001":
             raise web.HTTPError("409 Conflict", {"Content-Type": "text/plain; charset=utf-8"}, error.message)
         logger.error("Error 08 en RPC %s (%s).", nombre, error.code)
@@ -68,7 +71,7 @@ def adopciones_adoptante(id_adoptante: int) -> list[ResumenAdopcion]:
     cliente = obtener_cliente()
     solicitudes = (
         cliente.table("solicitudes")
-        .select("id_mascota,fecha_solicitud,mascotas!inner(id_mascota,nombre,especie,raza,foto,estado_adopcion)")
+        .select("id_solicitud,id_mascota,fecha_solicitud,mascotas!inner(*)")
         .eq("id_adoptante", id_adoptante)
         .eq("estado_solicitud", "Aprobada")
         .eq("mascotas.estado_adopcion", "Adoptada")
@@ -105,7 +108,11 @@ def adopciones_adoptante(id_adoptante: int) -> list[ResumenAdopcion]:
         vistos.add(mid)
         mascota = sol["mascotas"]
         ultimo = ultimo_por_mascota.get(mid)
-        referencia = _parsear_fecha(ultimo or sol["fecha_solicitud"])
+        inicio = mascota.get("fecha_adopcion")
+        referencia = _parsear_fecha(ultimo or inicio)
+        mes = referencia.month % 12 + 1
+        anio = referencia.year + (referencia.month == 12)
+        siguiente = referencia.replace(year=anio, month=mes, day=min(referencia.day, calendar.monthrange(anio, mes)[1]))
         dias = max(0, (ahora - referencia).days)
         resultado.append(
             ResumenAdopcion(
@@ -114,10 +121,10 @@ def adopciones_adoptante(id_adoptante: int) -> list[ResumenAdopcion]:
                 especie=mascota["especie"],
                 raza=mascota["raza"],
                 foto=mascota["foto"],
-                fecha_adopcion=str(sol["fecha_solicitud"])[:10],
+                fecha_adopcion=str(inicio)[:10] if inicio else "Fecha no registrada",
                 ultimo_reporte=str(ultimo)[:10] if ultimo else None,
                 dias_sin_reporte=dias,
-                atrasado=dias > 30,
+                atrasado=(not ultimo and not inicio) or ahora >= siguiente,
             )
         )
     return resultado
@@ -143,7 +150,7 @@ def verificar_adopcion_adoptante(id_adoptante: int, id_mascota: int) -> dict[str
 def registrar_reporte(actor: int, mascota: int, foto: str, comentario: str) -> int:
     """Registra un reporte mensual de seguimiento mediante RPC transaccional."""
     resultado = ejecutar(
-        "maow_reporte_seguimiento",
+        "adopet_reporte_salud",
         {"actor": actor, "mascota": mascota, "foto": foto, "detalle": comentario},
     )
     return int(resultado) if resultado is not None else 0
@@ -160,6 +167,8 @@ def listar_auditoria(
     filas: list[dict[str, Any]] = []
     while True:
         consulta = cliente.table("seguimientos").select(CAMPOS_SEGUIMIENTO)
+        if usuario["rol"] == "Adoptante":
+            consulta = consulta.eq("id_adoptante", usuario["id_usuario"])
         if usuario["rol"] == "Publicador":
             consulta = consulta.eq("mascotas.id_publicador", usuario["id_usuario"])
         if id_mascota is not None:
@@ -169,8 +178,7 @@ def listar_auditoria(
         if solo_alertas:
             consulta = consulta.eq("alerta_maltrato", True)
         consulta = (
-            consulta.order("alerta_maltrato", desc=True)
-            .order("fecha_reporte", desc=True)
+            consulta.order("fecha_reporte", desc=True)
             .order("id_seguimiento", desc=True)
         )
         pagina = consulta.range(len(filas), len(filas) + 199).execute().data

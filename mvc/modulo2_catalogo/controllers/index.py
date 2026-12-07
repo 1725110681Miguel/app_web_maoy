@@ -23,24 +23,31 @@ class Index:
             raise web.seeother("/moderar_cuentas")
         web.header("Cache-Control", "no-store")
 
-        parametros = web.input(especie="", tamano="", ubicacion="", edad_max="")
+        parametros = web.input(especie="", tamano="", ubicacion="", edad_max="", lat="", lon="")
 
         especie = str(parametros.especie).strip()
         tamano = str(parametros.tamano).strip()
         ubicacion = str(parametros.ubicacion).strip()
-        edad_max = int(parametros.edad_max) if str(parametros.edad_max).isdigit() else None
+        from mvc.compartido.validaciones import entero_rango
+        if parametros.edad_max and not entero_rango(parametros.edad_max, 0, 360):
+            raise web.badrequest("La edad máxima debe ser un número entero entre 0 y 360 meses.")
+        edad_max = int(parametros.edad_max) if parametros.edad_max else None
 
         mascotas = listar_disponibles(
             especie=especie,
             tamano=tamano,
-            ubicacion=ubicacion,
+            ubicacion="",
             edad_max=edad_max,
         )
 
+        from mvc.compartido.cercania import ordenar_cercania
+        punto = ordenar_cercania(mascotas, parametros.lat, parametros.lon)
         for mascota in mascotas:
             mascota["enlace"] = firmar(int(mascota["id_mascota"]))
 
         filtros = {
+            "lat": str(punto[0]) if punto else "",
+            "lon": str(punto[1]) if punto else "",
             "especie": especie,
             "tamano": tamano,
             "ubicacion": ubicacion,

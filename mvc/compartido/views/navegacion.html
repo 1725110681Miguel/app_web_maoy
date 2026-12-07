@@ -1,4 +1,4 @@
-$def with (rol, csrf)
+$def with (rol, csrf, pendientes=0)
 <header class="barra">
     <nav class="navegacion" aria-label="Navegación principal">
         <a class="marca" href="/">AdoPet<span>Myao</span><small>ENCUENTROS QUE CAMBIAN VIDAS</small></a>
@@ -11,7 +11,7 @@ $def with (rol, csrf)
             $elif rol == 'Adoptante':
                 <a href="/">Explorar mascotas</a>
                 <a href="/lista_solicitudes">Mis solicitudes</a>
-                <a href="/subir_seguimiento">Mis adopciones</a>
+                <a href="/subir_seguimiento">Seguimiento de mis mascotas</a>
             $elif rol == 'Admin':
                 <a href="/moderar_cuentas">Cuentas</a>
                 <a href="/auditar_seguimiento">Auditoría</a>
@@ -24,3 +24,6 @@ $def with (rol, csrf)
         </div>
     </nav>
 </header>
+
+$if pendientes:
+    <aside class="aviso-mensual" role="status"><a href="/subir_seguimiento">Tienes $pendientes reporte(s) de salud pendiente(s). Ya es hora de enviar una foto y contarnos cómo está tu mascota.</a></aside>

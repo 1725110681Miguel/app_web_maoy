@@ -1,3 +1,4 @@
+from mvc.compartido.validaciones import texto_claro
 from mvc.compartido.archivos import VACUNAS, borrar_imagen, guardar_imagen
 
 
@@ -9,6 +10,8 @@ def datos_cuidado(datos: dict) -> dict:
         raise ValueError("Indica si la mascota está esterilizada.")
     if not convivencia or not necesidades or max(len(convivencia), len(necesidades)) > 1500:
         raise ValueError("Describe la convivencia y los cuidados necesarios (máximo 1500 caracteres por respuesta).")
+    texto_claro(convivencia, "Convivencia")
+    texto_claro(necesidades, "Cuidados necesarios")
     return {"esterilizacion": esterilizacion, "convivencia": convivencia, "necesidades": necesidades}
 
 

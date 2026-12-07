@@ -1,8 +1,8 @@
 $def with (mensajes, csrf)
-$var titulo: Mensajes de la solicitud
-<p>Coordina los detalles de la adopción con la otra persona. La conversación está disponible mientras la solicitud siga activa.</p>
+$var titulo: Conversación con el refugio / adoptante
+<p>Coordina los detalles de la adopción con la otra persona. También pueden conversar después de la adopción sobre salud, cuidados y reportes mensuales.</p>
 $if mensajes:
-    <ol class="mensajes">
+    <ol class="mensajes" data-chat aria-live="polite">
     $for m in mensajes:
         <li class="$('propio' if m['propio'] else 'recibido')"><strong>$("Tú" if m["propio"] else "Contacto")</strong> <time>$m['fecha_envio']</time><p>$m['contenido']</p>
         $if m['propio']:
@@ -10,5 +10,7 @@ $if mensajes:
         </li>
     </ol>
 $else:
-    <div class="vacio"><p>Todavía no hay mensajes en esta solicitud.</p></div>
+    <ol class="mensajes" data-chat aria-live="polite"></ol>
 <form method="post"><input type="hidden" name="csrf" value="$csrf"><label>Tu mensaje<textarea name="contenido" required maxlength="4000"></textarea></label><button>Enviar mensaje</button></form>
+
+<p data-chat-estado role="status"></p>
