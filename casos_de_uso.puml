@@ -10,6 +10,10 @@ skinparam rectangleBorderColor #154C79
 skinparam rectangleBackgroundColor #FFFFFF
 skinparam rectangleFontColor #154C79
 skinparam rectangleFontSize 16
+skinparam packageBorderColor #268B86
+skinparam packageBackgroundColor #F8F9FA
+skinparam packageFontColor #154C79
+skinparam packageFontStyle bold
 skinparam actorBorderColor #154C79
 skinparam actorBackgroundColor #268B86
 skinparam actorFontColor #154C79
@@ -19,55 +23,68 @@ skinparam usecaseFontColor #154C79
 skinparam arrowColor #154C79
 
 ' ==============================================================================
-' ACTORES (Las personas y procesos externos alrededor del sistema)
+' ACTORES (Personas y sistemas externos alrededor de AdoPetMyao)
 ' ==============================================================================
-' A la izquierda: Usuarios que interactúan con la plataforma
 actor "Usuario General" as UG
 actor "Adoptante" as ADOP
 actor "Publicador / Refugio" as PUB
 
-' A la derecha: Control administrativo y automatización
 actor "Administrador" as ADM
-actor "Sistema Automático\n(Temporizador diario)" as SIS
+actor "Sistema Automático\n(Rutina diaria)" as SIS
+actor "Geoapify / OpenStreetMap\n(Servicio externo)" as GEO
 
 ' ==============================================================================
-' LÍMITE DEL SISTEMA (RF01 - RF20 según especificacion_requerimientos.md)
+' LÍMITE DEL SISTEMA (RF01 - RF23 según especificacion_requerimientos.md)
 ' ==============================================================================
 rectangle "AdoPetMyao — Sistema Web de Adopción Responsable de Mascotas" as SistemaWeb {
 
-    ' Módulo 1: Autenticación y Gestión de Usuarios
-    usecase "RF01: Registrar cuenta de usuario o refugio" as RF01
-    usecase "RF02: Iniciar sesión" as RF02
-    usecase "RF03: Cerrar sesión" as RF03
+    package "Módulo 1: Autenticación, Control de Acceso e Información Legal" {
+        usecase "RF01: Registrar cuenta de adoptante\no solicitud de alta de refugio" as RF01
+        usecase "RF02: Iniciar sesión y redirigir por rol" as RF02
+        usecase "RF03: Cerrar sesión" as RF03
+        usecase "RF04: Consultar aviso de privacidad\ny condiciones de uso" as RF04
+        usecase "CU01: Buscar y confirmar domicilio en mapa\n(Geoapify / OpenStreetMap)" as CU01
+    }
 
-    ' Módulo 2: Catálogo y Publicaciones de Mascotas
-    usecase "RF04: Consultar catálogo y buscar con filtros" as RF04
-    usecase "RF05: Ver detalle de mascota" as RF05
-    usecase "RF06: Publicar nueva mascota en adopción" as RF06
-    usecase "RF07: Modificar y actualizar mascota" as RF07
-    usecase "RF08: Marcar como adoptada y cerrar publicación" as RF08
-    usecase "RF09: Guardar y gestionar mascotas favoritas" as RF09
+    package "Módulo 2: Catálogo y Publicaciones de Mascotas" {
+        usecase "RF05: Consultar catálogo y buscar con filtros\n(nombre/raza, especie, tamaño, edad máx.)" as RF05
+        usecase "RF06: Ver detalle de mascota,\ncuidados y comprobantes de vacunación" as RF06
+        usecase "RF07: Consultar publicaciones propias (Mis mascotas)" as RF07
+        usecase "RF08: Publicar nueva mascota con\ncuidados y vacunas" as RF08
+        usecase "RF09: Modificar y actualizar mascota publicada" as RF09
+        usecase "RF10: Activar contenido interactivo\n(Código Konami / Tung Tung Sahur)" as RF10
+    }
 
-    ' Módulo 3: Cuestionario, Solicitudes y Comunicación
-    usecase "RF10: Contestar cuestionario de aptitud" as RF10
-    usecase "RF11: Enviar solicitud de adopción" as RF11
-    usecase "RF12: Consultar estado de solicitudes" as RF12
-    usecase "RF13: Cancelar solicitud de adopción" as RF13
-    usecase "RF14: Aprobar o rechazar solicitud" as RF14
-    usecase "RF15: Programar cita o visita" as RF15
-    usecase "RF16: Intercambiar mensajes seguros" as RF16
+    package "Módulo 3: Cuestionario, Solicitudes y Comunicación" {
+        usecase "RF11: Contestar cuestionario de aptitud y evaluar hogar\n(respuestas sinceras y 2 fotos con cámara)" as RF11
+        usecase "RF12: Confirmar y enviar solicitud de adopción" as RF12
+        usecase "RF13: Consultar listado de solicitudes y avisos recientes" as RF13
+        usecase "RF14: Consultar detalle de solicitud\ny evidencia privada del hogar" as RF14
+        usecase "RF15: Cancelar solicitud de adopción" as RF15
+        usecase "RF16: Evaluar solicitud de adopción\n(aprobar o rechazar con motivo)" as RF16
+        usecase "RF17: Programar cita o visita presencial" as RF17
+        usecase "RF18: Intercambiar mensajes seguros\n(pre y post-adopción)" as RF18
+    }
 
-    ' Módulo 4: Seguimiento Post-Adopción y Bienestar Animal
-    usecase "RF17: Subir evidencia y fotos de seguimiento" as RF17
-    usecase "RF18: Auditar seguimiento y atender alertas de maltrato" as RF18
-    usecase "RF19: Notificar falta de seguimiento (>30 días)" as RF19
+    package "Módulo 4: Seguimiento Post-Adopción y Bienestar Animal" {
+        usecase "RF19: Consultar adopciones propias\ny recordatorio mensual en la app" as RF19
+        usecase "RF20: Subir reporte y evidencia fotográfica\nmensual de salud" as RF20
+        usecase "RF21: Consultar reportes de salud\ne historial de seguimiento" as RF21
+        usecase "RF22: Detectar y notificar falta de seguimiento\n(>30 días sin reporte)" as RF22
+    }
 
-    ' Módulo 5: Administración y Moderación del Sistema
-    usecase "RF20: Moderar y dictaminar cuentas de usuarios y refugios" as RF20
+    package "Módulo 5: Administración y Moderación del Sistema" {
+        usecase "RF23: Consultar, moderar y dictaminar cuentas\nde usuarios y refugios" as RF23
+    }
 
     ' Relaciones internas entre casos de uso
-    RF11 .> RF10 : <<include>>
-    RF08 .> RF17 : <<trigger>>
+    CU01 ..> RF01 : <<extend>>\n(si rol = Publicador)
+    RF11 ..> CU01 : <<include>>
+    RF12 ..> RF11 : <<include>>
+    RF14 ..> RF13 : <<extend>>
+    RF16 ..> RF14 : <<include>>
+    RF18 ..> RF19 : <<extend>>\n(chat post-adopción)
+    RF18 ..> RF21 : <<extend>>\n(chat salud refugio)
 }
 
 ' ==============================================================================
@@ -78,40 +95,55 @@ rectangle "AdoPetMyao — Sistema Web de Adopción Responsable de Mascotas" as S
 UG --> RF01
 UG --> RF02
 UG --> RF04
-UG --> RF05
+UG --> RF06 : (con enlace firmado)
+UG --> RF10
 
 ' Adoptante
 ADOP --> RF03
 ADOP --> RF04
 ADOP --> RF05
-ADOP --> RF09
+ADOP --> RF06
 ADOP --> RF10
 ADOP --> RF11
 ADOP --> RF12
 ADOP --> RF13
-ADOP --> RF16
-ADOP --> RF17
+ADOP --> RF15
+ADOP --> RF18
+ADOP --> RF19
+ADOP --> RF20
 
 ' Publicador / Refugio
 PUB --> RF03
-PUB --> RF06
+PUB --> RF04
 PUB --> RF07
 PUB --> RF08
-PUB --> RF12
-PUB --> RF14
-PUB --> RF15
+PUB --> RF09
+PUB --> RF10
+PUB --> RF13
 PUB --> RF16
+PUB --> RF17
 PUB --> RF18
+PUB --> RF21
 
 ' Administrador
 ADM --> RF03
-ADM --> RF18
-ADM --> RF19
-ADM --> RF20
+ADM --> RF04
+ADM --> RF10
+ADM --> RF21
+ADM --> RF22
+ADM --> RF23
 
-' Sistema Automático y notificaciones
-SIS --> RF19
-RF15 ..> ADOP : notifica cita a
-RF19 ..> ADOP : notifica a
+' Sistema Automático y servicios externos
+SIS --> RF22
+CU01 --> GEO
+
+' Notificaciones dentro de la aplicación
+RF12 ..> PUB : notifica solicitud a
+RF15 ..> PUB : notifica cancelación a
+RF16 ..> ADOP : notifica dictamen a
+RF17 ..> ADOP : notifica cita a
+RF20 ..> PUB : notifica reporte de salud a
+RF22 ..> ADOP : notifica retraso (>30 días) a
+RF23 ..> PUB : notifica dictamen de cuenta a
 
 @enduml
