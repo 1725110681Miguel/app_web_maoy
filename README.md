@@ -1,68 +1,122 @@
 # AdoPetMyao
-### Geoapify (actualización del 4 de diciembre)
 
-1. Entrar a https://myprojects.geoapify.com y crear una cuenta.
-2. Elegir Create project y nombrarlo AdoPetMyao.
-3. Abrir API keys y copiar la clave del proyecto.
-4. Agregar en el archivo .env: `GEOAPIFY_API_KEY=tu_clave`.
-5. Reiniciar la aplicación. No compartir la clave en el chat ni subirla a Git.
+Aplicación web desarrollada en **Python (`web.py`)** y **Supabase** bajo el patrón **Modelo-Vista-Controlador (MVC)** para gestionar la adopción responsable de perros y gatos.
 
-Ya no se necesitan claves de Google. La clave se utiliza desde el servidor.
-Los mapas se muestran con OpenStreetMap y las direcciones se consultan con
-Geoapify. La guía oficial está en https://www.geoapify.com/get-started-with-maps-api/.
-La búsqueda se realiza por botón, con un máximo de 30 consultas por minuto por
-proceso. Las coincidencias sin calle, número o suficiente precisión no se
-aceptan como domicilio verificado. Esto no acredita que la persona viva allí.
+## Módulos del sistema
 
-En el catálogo solo está el botón Usar mi ubicación. Las mascotas se ordenan
-por distancia en línea recta al refugio, cuando su dirección registrada contiene
-coordenadas de OpenStreetMap. Las publicaciones de refugios antiguos sin esas
-coordenadas aparecen después con distancia no disponible; deben actualizarse
-sus domicilios antes de poder calcular su cercanía. No son distancias por carretera.
+1. **Autenticación (`mvc/modulo1_autenticacion`):** registro de adoptantes y refugios (con validación de domicilio en Geoapify / OpenStreetMap), inicio y cierre de sesión con `sesiones_abiertas`, y páginas de privacidad y condiciones de uso.
+2. **Catálogo y publicaciones (`mvc/modulo2_catalogo`):** búsqueda por nombre o raza y filtros por especie, tamaño y edad máxima; ficha con cuidados y comprobantes de vacunación; gestión de publicaciones del refugio (`Mis mascotas`), alta y edición.
+3. **Solicitudes y comunicación (`mvc/modulo3_solicitudes`):** cuestionario de aptitud de 3 pasos con 2 fotografías tomadas con cámara, envío, listado y detalle de solicitudes, cancelación, evaluación por el refugio, programación de citas y chat en tiempo real (pre y post-adopción).
+4. **Seguimiento post-adopción (`mvc/modulo4_seguimiento`):** listado de adopciones, recordatorio mensual en barra de navegación, envío de reportes de salud en almacenamiento privado, consulta de historial y detección de retrasos mayores a 30 días.
+5. **Administración (`mvc/modulo5_administracion`):** moderación y dictamen de cuentas de usuarios y refugios (`Aprobar`, `Rechazar`, `Suspender` y `Reactivar`).
 
-Para tomar las fotos del hogar, abre la app en localhost en tu computadora o con HTTPS en el celular y permite la cámara. No hay selector de archivos.
+---
 
-## Correcciones y seguimiento de salud — 4 de diciembre
+## Requisitos previos
 
-- La conexión a Geoapify verifica los certificados con certifi. Se comprobó una consulta real con respuesta correcta; no se desactiva la seguridad HTTPS. Reiniciar Python para cargar el cambio.
-- Las fotos de mascotas nuevas se comparten en el bucket público mascotas-publicas de Supabase. Las dos fotos existentes en esta computadora ya se copiaron allí. El 7 de diciembre se recuperó la foto pendiente del compañero y se verificaron las cuatro fotos actuales en Supabase.
-- Los reportes de salud se comparten en seguimientos-privados. Solo el adoptante correspondiente, el refugio dueño y administración pueden consultar sus fotos mediante la aplicación.
-- Ejecutar sql/20261204_chat_salud.sql en Supabase para activar el chat posterior a la adopción, los nuevos reportes y el registro de la fecha real de adopción. No se ejecutó automáticamente. Los datos anteriores no se borran.
-- El aviso mensual se muestra dentro de la aplicación al navegar: se calcula desde el último reporte o la fecha de adopción. Para adopciones antiguas sin fecha ni reporte, se solicita un primer reporte. No envía correos, mensajes de celular ni notificaciones cuando la aplicación está cerrada.
-- El chat se actualiza cada diez segundos mientras su pestaña está visible. Solo participan el adoptante de la solicitud y el refugio propietario; solicitudes rechazadas o canceladas no permiten conversar.
-- Se retiraron los controles de maltrato y suspensión desde los reportes. Administración conserva su módulo de cuentas. Los reportes se ordenan del más reciente al más antiguo.
-- Se quitaron las tres tarjetas de resumen y el botón duplicado Nueva Publicación de Mis mascotas. Los accesos del menú siguen disponibles, incluido Publicar mascota y el easter egg.
+- **Python 3.13+** (ver [requirements.txt](requirements.txt)).
+- Cuenta y proyecto en **Supabase** (PostgreSQL, Auth y Storage).
+- Clave de API de **Geoapify** para búsqueda de domicilios ([myprojects.geoapify.com](https://myprojects.geoapify.com)).
 
+---
 
-## Publicar los cambios en Render — 7 de diciembre
+## Instalación y ejecución local
 
-1. Subir a GitHub los cambios revisados del proyecto, incluidos los archivos Python nuevos y requirements.txt. No subir .env, sesiones ni datos_privados. Render debe estar conectado a esa misma rama.
-2. En Render, abrir el servicio y entrar a Environment. Agregar o comprobar GEOAPIFY_API_KEY, SUPABASE_URL, SUPABASE_KEY y SECRET_KEY con los valores del proyecto. SUPABASE_KEY debe ser la clave de servidor, nunca se coloca en HTML. Conservar SECRET_KEY estable. Agregar COOKIE_SEGURA=true para HTTPS.
-3. En Settings, usar Build Command: `pip install -r requirements.txt` y Start Command: `python3 app.py 0.0.0.0:$PORT`.
-4. Guardar con Save, rebuild, and deploy después de que los cambios estén en GitHub. Si ya están las variables, usar Manual Deploy > Deploy latest commit.
-5. Abrir el enlace HTTPS de Render. Permitir ubicación al tocar Usar mi ubicación; permitir cámara al tomar las fotos del hogar. Si se rechazaron antes, cambiar los permisos del sitio desde el navegador y recargar.
+1. **Clonar el repositorio:**
+   ```bash
+   git clone https://github.com/1725110681Miguel/app_web_mao.git
+   cd app_web_mao
+   ```
 
-Las fotos de mascotas y vacunas se guardan en Supabase (mascotas-publicas y vacunas-publicas). Las fotos del hogar se guardan en hogares-privados y solo se entregan después de comprobar el usuario y la solicitud. Los reportes usan seguimientos-privados. Los cuatro buckets están preparados en el proyecto Supabase local configurado; si Render usa OTRO proyecto Supabase, habrá que preparar sus buckets y migraciones allí también. No cambiar a públicos los buckets privados.
+2. **Crear y activar el entorno virtual:**
 
-El disco normal de Render se borra en reinicios y publicaciones. Las nuevas fotos ya se guardan fuera de ese disco. Las sesiones actuales sí son locales: después de una publicación puede ser necesario iniciar sesión otra vez. Esta configuración presupone una sola instancia.
+   - **Windows (PowerShell):**
+     ```powershell
+     python -m venv .venv
+     .venv\Scripts\Activate.ps1
+     ```
+   - **Linux / macOS:**
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     ```
 
-Prueba final en Render: publicar una mascota de prueba con foto y vacuna, verla desde otro dispositivo, enviar una solicitud con fotos de cámara y revisar esas fotos desde el refugio. Volver a publicar el servicio y comprobar que siguen visibles. Revisar también que otra cuenta no pueda abrir evidencias de hogares ajenos. El catálogo necesita que los refugios tengan coordenadas registradas para ordenar por cercanía.
+3. **Instalar dependencias:**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-La consulta real de Geoapify y las cuatro fotos se verificaron desde esta computadora; aún falta comprobar la URL pública de Render. Configurar .env local no configura automáticamente Render.
+4. **Configurar variables de entorno:**
+   Crea un archivo `.env` en la raíz tomando como base `.env.example`:
+   ```env
+   SUPABASE_URL=tu_url_de_supabase
+   SUPABASE_KEY=tu_clave_service_role
+   SECRET_KEY=clave_secreta_larga_para_hmac
+   GEOAPIFY_API_KEY=tu_clave_de_geoapify
+   COOKIE_SEGURA=false
+   ```
+   > `SUPABASE_KEY` debe ser la clave de servidor (`service_role`) y nunca debe exponerse en el cliente ni subirse a Git.
 
-Referencias: https://render.com/docs/configure-environment-variables y https://render.com/docs/disks
+5. **Preparar Supabase (Base de datos y Storage):**
+   - En el **SQL Editor** de Supabase, sobre las tablas base del proyecto, ejecuta los scripts de `sql/` en orden:
+     1. `sql/modulo3.sql`
+     2. `sql/20261203_hogares_vacunas.sql`
+     3. `sql/20261204_chat_salud.sql`
+     4. `sql/20261207_respuestas_sinceras.sql`
+   - En **Supabase Storage**, asegúrate de contar con los cuatro buckets:
+     - **Públicos:** `mascotas-publicas`, `vacunas-publicas`
+     - **Privados:** `hogares-privados`, `seguimientos-privados`
 
-## Cuestionarios y versión publicada — 7 de diciembre
+6. **Iniciar la aplicación:**
+   ```bash
+   python app.py
+   ```
+   Por defecto `web.py` inicia en `http://localhost:8080`.
+   > Para tomar fotografías desde la cámara en el cuestionario de adopción, abre la aplicación en `localhost` o bajo `HTTPS`.
 
-El sitio https://app-web-maoy.onrender.com todavía mostraba textos de Google Maps en /registro y static/js/experiencia.js durante la revisión. Esta carpeta usa Geoapify. Verificar en Render que el repositorio sea 1725110681Miguel/app_web_maoy, la rama main y que se haya publicado el commit que incluye los cambios locales. Cambiar variables no actualiza archivos que no se hayan subido a GitHub. En Environment usar GEOAPIFY_API_KEY; las variables antiguas GOOGLE_MAPS_API_KEY o GOOGLE_MAPS_EMBED_KEY ya no se utilizan y pueden eliminarse. No copiar una clave de Google bajo el nombre de Geoapify.
+7. **Ejecutar revisión diaria de seguimientos atrasados (opcional):**
+   ```bash
+   python -m mvc.modulo4_seguimiento.controllers.notificar_seguimiento
+   ```
 
-Antes de publicar el nuevo cuestionario, ejecutar sql/20261207_respuestas_sinceras.sql en el SQL Editor de Supabase. Este archivo actualiza las funciones existentes de envío: acepta y conserva Sí y No, mantiene la solicitud Pendiente y notifica al refugio. Requiere las migraciones anteriores. No modifica solicitudes históricas ni rechaza automáticamente. No se ejecutó desde este chat.
+---
 
-Luego subir los cambios a GitHub y usar Manual Deploy > Deploy latest commit en Render. Confirmar que el registro diga Geoapify / OpenStreetMap. Probar una solicitud con No en familia y gastos, comprobar la confirmación y abrirla con el refugio para rechazarla indicando el motivo. El consentimiento para compartir fotos sigue siendo obligatorio; el permiso de vivienda admite No para revisión del refugio.
+## Despliegue en Render
 
-Se validan edades de 0 a 360 meses y horas de 0 a 24, opciones válidas, longitud de respuestas y textos sin contenido básico. No se rechazan las respuestas por expresar una situación negativa real. Estas reglas no certifican la veracidad ni comprenden automáticamente todas las incoherencias: la evaluación corresponde al refugio.
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:** `python3 app.py 0.0.0.0:$PORT`
+- **Variables de entorno en Render (`Environment`):**
+  - `SUPABASE_URL`
+  - `SUPABASE_KEY`
+  - `SECRET_KEY`
+  - `GEOAPIFY_API_KEY`
+  - `COOKIE_SEGURA=true`
 
-## Catálogo simplificado
-Se retiró el botón Usar mi ubicación, las coordenadas y el orden por distancia del catálogo. Se conservan especie, tamaño y edad. La búsqueda de domicilio para registrar refugios continúa disponible; localizar una dirección no sustituye la revisión del administrador.
+---
 
-El catálogo permite buscar por nombre o raza, combinando palabras sin distinguir mayúsculas ni acentos. Conserva la búsqueda y los filtros; la ciudad solo se muestra como información, sin GPS.
+## Estructura del proyecto
+
+```text
+app_web_mao/
+├── app.py                              # Punto de entrada y registro de rutas
+├── .env.example                        # Plantilla de variables de entorno
+├── requirements.txt                    # Dependencias de Python
+├── mvc/
+│   ├── compartido/                     # Seguridad HMAC, sesiones, Storage, mapas y validaciones
+│   ├── modulo1_autenticacion/          # Registro, login, cierre de sesión e información legal
+│   ├── modulo2_catalogo/               # Catálogo, fichas, publicaciones y edición
+│   ├── modulo3_solicitudes/            # Cuestionario, solicitudes, citas y mensajería
+│   ├── modulo4_seguimiento/            # Reportes de salud, consultas y avisos >30 días
+│   └── modulo5_administracion/         # Moderación de cuentas y refugios
+├── sql/                                # Migraciones y funciones RPC de PostgreSQL
+├── static/                             # CSS, JavaScript e imágenes estáticas
+├── especificacion_requerimientos.md    # Especificación de requerimientos (RF01–RF23)
+└── casos_de_uso.puml                   # Diagrama general de casos de uso (PlantUML)
+```
+
+---
+
+## Documentación adicional
+
+- Especificación de requerimientos: `especificacion_requerimientos.md`
+- Diagrama de casos de uso: `casos_de_uso.puml`
