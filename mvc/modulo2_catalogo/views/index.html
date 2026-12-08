@@ -7,7 +7,11 @@ $var usuario: $usuario
         <a href="/publicar_mascota" class="btn btn-primario">+ Publicar Mascota</a>
 </section>
 
-<form method="GET" action="/" class="panel-filtros">
+<form method="GET" action="/" class="panel-filtros" role="search">
+    <div class="campo">
+        <label for="buscar">Nombre o raza</label>
+        <input type="search" id="buscar" name="buscar" maxlength="100" value="$filtros.get('buscar', '')" placeholder="Ej. Luna o labrador">
+    </div>
     <div class="campo">
         <label for="especie">Especie</label>
         <select id="especie" name="especie">
@@ -32,14 +36,8 @@ $var usuario: $usuario
         <input type="number" id="edad_max" name="edad_max" min="0" max="360" value="$filtros['edad_max']" placeholder="Ej. 24">
     </div>
 
-    <input type="hidden" name="ubicacion" value="$filtros['ubicacion']">
-    <input type="hidden" name="lat" value="$filtros.get('lat', '')">
-    <input type="hidden" name="lon" value="$filtros.get('lon', '')">
     <div class="campo">
-        <button type="button" data-localizar>Usar mi ubicación</button>
-        <p data-geo-status role="status">$filtros['ubicacion']</p>
-        <input type="hidden" data-csrf value="$csrf_sesion()">
-        <button type="submit" class="btn btn-marino">Filtrar</button>
+        <button type="submit" class="btn btn-marino">Buscar mascotas</button>
     </div>
     <a href="/">Limpiar filtros</a>
 </form>
@@ -59,8 +57,6 @@ $else:
                     <p><strong>Raza:</strong> $m['raza'] · <strong>Tamaño:</strong> $m['tamano']</p>
                     <p><strong>Edad:</strong> $m['edad'] meses</p>
                     <p><strong>Ubicación:</strong> $m['ubicacion']</p>
-                    $if filtros.get('lat'):
-                        <p>$(str(m['distancia_km']) + ' km aproximadamente al refugio' if m.get('distancia_km') is not None else 'Distancia no disponible')</p>
                     <a href="/mascota/$m['enlace']" class="btn btn-primario" style="margin-top: auto;">Ver Ficha</a>
                 </div>
             </article>

@@ -61,3 +61,8 @@ Antes de publicar el nuevo cuestionario, ejecutar sql/20261207_respuestas_sincer
 Luego subir los cambios a GitHub y usar Manual Deploy > Deploy latest commit en Render. Confirmar que el registro diga Geoapify / OpenStreetMap. Probar una solicitud con No en familia y gastos, comprobar la confirmación y abrirla con el refugio para rechazarla indicando el motivo. El consentimiento para compartir fotos sigue siendo obligatorio; el permiso de vivienda admite No para revisión del refugio.
 
 Se validan edades de 0 a 360 meses y horas de 0 a 24, opciones válidas, longitud de respuestas y textos sin contenido básico. No se rechazan las respuestas por expresar una situación negativa real. Estas reglas no certifican la veracidad ni comprenden automáticamente todas las incoherencias: la evaluación corresponde al refugio.
+
+## Catálogo simplificado
+Se retiró el botón Usar mi ubicación, las coordenadas y el orden por distancia del catálogo. Se conservan especie, tamaño y edad. La búsqueda de domicilio para registrar refugios continúa disponible; localizar una dirección no sustituye la revisión del administrador.
+
+El catálogo permite buscar por nombre o raza, combinando palabras sin distinguir mayúsculas ni acentos. Conserva la búsqueda y los filtros; la ciudad solo se muestra como información, sin GPS.

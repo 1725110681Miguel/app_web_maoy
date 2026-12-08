@@ -91,7 +91,8 @@ class ExperienciaTest(unittest.TestCase):
         html=str(catalogo.index({'rol':'Adoptante'},[],dict(especie='Gato',tamano='Chico',ubicacion='Tulancingo',edad_max='12')))
         parser=Opciones();parser.feed(html)
         self.assertEqual(parser.seleccionadas,['Gato','Chico'])
-        self.assertIn('value="Tulancingo"',html)
+        self.assertIn('value="12"',html)
+        self.assertNotIn('name="ubicacion"',html)
     @patch('mvc.modulo2_catalogo.controllers.index.consultar_sesion',return_value={'id_usuario':1,'rol':'Publicador'})
     def test_refugio_va_a_sus_mascotas(self, usuario):
         with self.assertRaises(web.HTTPError) as error:Index().GET()
@@ -230,6 +231,17 @@ class ExperienciaTest(unittest.TestCase):
             with self.assertRaises(ValueError):texto_claro(valor,'Cuidados',10)
         self.assertEqual(texto_claro('No tengo otras mascotas','Convivencia',10),'No tengo otras mascotas')
 
+    def test_busqueda_nombre_raza_sin_acentos(self):
+        from mvc.modulo2_catalogo.models.mascotas import coincide_busqueda
+        mascota={'nombre':'León','raza':'Labrador'}
+        self.assertTrue(coincide_busqueda(mascota,'LEON labrador'))
+        self.assertTrue(coincide_busqueda(mascota,''))
+        self.assertFalse(coincide_busqueda(mascota,'Pachuca'))
+        self.assertFalse(coincide_busqueda(mascota,'%'))
+        html=str(catalogo.index({'rol':'Adoptante'},[],dict(buscar='León',especie='',tamano='',edad_max='')))
+        self.assertIn('value="León"',html)
+        self.assertNotIn('data-localizar',html)
+
     def test_cercania_ordena_y_deja_desconocidos_al_final(self):
         from mvc.compartido.cercania import ordenar_cercania
         mascotas=[{'nombre':'Sin punto','usuarios':{}},{'nombre':'Lejos','usuarios':{'direccion':'https://www.openstreetmap.org/?mlat=21&mlon=-98'}},{'nombre':'Cerca','usuarios':{'direccion':'https://www.openstreetmap.org/?mlat=20&mlon=-98'}}]
@@ -243,7 +255,7 @@ class ExperienciaTest(unittest.TestCase):
         self.assertIn('/static/js/easter-egg.js',html)
         html=str(catalogo.index({'rol':'Adoptante'},[],dict(especie='',tamano='',ubicacion='',edad_max='')))
         self.assertNotIn('id="ubicacion"',html)
-        self.assertIn('data-localizar',html)
+        self.assertNotIn('data-localizar',html)
     def test_plantillas_compilan(self):
         for ruta in Path('mvc').rglob('*.html'):web.template.Template(ruta.read_text(),filename=str(ruta))
 

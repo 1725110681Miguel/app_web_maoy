@@ -26,11 +26,20 @@ class MascotaDict(TypedDict, total=False):
     usuarios: dict[str, Any]
 
 
+def coincide_busqueda(mascota, busqueda):
+    import unicodedata
+    def normalizar(valor):
+        return ''.join(c for c in unicodedata.normalize('NFD', str(valor).casefold()) if unicodedata.category(c) != 'Mn')
+    texto = normalizar(str(mascota.get('nombre') or '') + ' ' + str(mascota.get('raza') or ''))
+    return all(palabra in texto for palabra in normalizar(busqueda).split())
+
+
 def listar_disponibles(
     especie: str = "",
     tamano: str = "",
     ubicacion: str = "",
     edad_max: int | None = None,
+    busqueda: str = "",
 ) -> list[MascotaDict]:
     try:
         cliente = obtener_cliente()
@@ -38,7 +47,7 @@ def listar_disponibles(
             cliente.table("mascotas")
             .select("*, usuarios!inner(nombre_completo, rol, direccion)")
             .eq("estado_adopcion", "Disponible")
-            .order("fecha_publicacion", desc=True)
+            .order("fecha_publicacion", desc=True).order("id_mascota", desc=True)
         )
         if especie in ("Perro", "Gato"):
             consulta = consulta.eq("especie", especie)
@@ -49,7 +58,14 @@ def listar_disponibles(
         if edad_max is not None and edad_max >= 0:
             consulta = consulta.lte("edad", edad_max)
 
-        return consulta.execute().data or []
+        resultados = []
+        inicio = 0
+        while True:
+            pagina = consulta.range(inicio, inicio + 199).execute().data or []
+            resultados.extend(m for m in pagina if coincide_busqueda(m, busqueda))
+            if len(pagina) < 200:
+                return resultados
+            inicio += 200
     except Exception as error:
         logger.error("Error 20 al listar catálogo (%s): %s", type(error).__name__, error)
         return []
