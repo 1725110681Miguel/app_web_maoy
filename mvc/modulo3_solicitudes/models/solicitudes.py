@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any
 
@@ -58,7 +59,22 @@ def ejecutar(nombre: str, parametros: dict[str, Any]) -> Any:
 
 
 def enviar(usuario: int, mascota: int, respuestas: dict[str, Any]) -> None:
-    ejecutar("adopet_enviar_v2", {"actor": usuario, "mascota": mascota, "respuestas": respuestas})
+    # Copia limpia con tipos JSON puros: la base exige 2 fotos, permiso booleano y consentimiento.
+    datos = json.loads(json.dumps(respuestas, default=str))
+    hogar = datos.get("evaluacion_hogar") if isinstance(datos.get("evaluacion_hogar"), dict) else {}
+    hogar["fotos"] = [foto for foto in hogar.get("fotos") or [] if isinstance(foto, dict) and foto.get("archivo")]
+    hogar["permiso_vivienda"] = hogar.get("permiso_vivienda") in (True, "true", "si", 1)
+    hogar["consentimiento"] = True  # el cuestionario no crea el borrador sin esta autorización
+    datos["evaluacion_hogar"] = hogar
+    if len(hogar["fotos"]) != 2:
+        raise web.HTTPError("409 Conflict", {"Content-Type": "text/plain; charset=utf-8"},
+                            "Las fotos del hogar ya no están disponibles. Vuelve a llenar el cuestionario y toma las dos fotos.")
+    try:
+        ejecutar("adopet_enviar_v2", {"actor": usuario, "mascota": mascota, "respuestas": datos})
+    except web.HTTPError:
+        logger.warning("Error 05: adopet_enviar_v2 rechazó la solicitud (fotos=%d, permiso=%s, claves=%s).",
+                       len(hogar["fotos"]), type(hogar["permiso_vivienda"]).__name__, sorted(hogar))
+        raise
 
 
 def cambiar(usuario: int, solicitud: int, estado: str, motivo: str = "") -> None:

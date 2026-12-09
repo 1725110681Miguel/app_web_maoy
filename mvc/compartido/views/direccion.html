@@ -1,13 +1,25 @@
 $def with (refugio=False)
-    <section data-direccion $('data-solo-refugio' if refugio else '')>
+    <section class="zona-direccion" data-direccion $('data-solo-refugio' if refugio else '')>
         <label>Dirección completa<input name="direccion" data-direccion-texto maxlength="500" placeholder="Calle, número, colonia, ciudad y estado"></label>
-        <label class="opcion"><input type="checkbox" data-consentimiento> Autorizo consultar esta dirección con Geoapify / OpenStreetMap para localizarla en el mapa.</label>
-        <button type="button" data-buscar-direccion>Buscar dirección</button>
+        <label class="opcion"><input type="checkbox" data-consentimiento> Autorizo consultar esta dirección o mi ubicación con Geoapify / OpenStreetMap para localizarla en el mapa.</label>
+        <div class="direccion-acciones">
+            <button type="button" data-buscar-direccion>Buscar dirección</button>
+            <button type="button" class="secundario" data-ubicacion-actual>📍 Usar mi ubicación actual</button>
+        </div>
+        <label class="opcion"><input type="checkbox" name="sin_numero" value="si" data-sin-numero> Mi casa no tiene número (S/N)</label>
         <div class="resultados-direccion" data-resultados></div>
-        <p data-direccion-status role="status">Selecciona una dirección de los resultados y revisa su ubicación.</p>
+        <p data-direccion-status role="status">Busca tu dirección o usa tu ubicación actual, como al compartirla por mensaje.</p>
+        <div class="pregunta-ubicacion" data-pregunta-ubicacion hidden>
+            <p><strong>¿Es esta tu ubicación?</strong> <span data-pregunta-texto></span></p>
+            <div class="direccion-acciones">
+                <button type="button" data-ubicacion-si>Sí, es aquí</button>
+                <button type="button" class="secundario" data-ubicacion-no>No, buscar otra</button>
+            </div>
+        </div>
         <input type="hidden" name="direccion_token" data-direccion-token>
         <a data-mapa-enlace target="_blank" rel="noopener noreferrer" hidden>Abrir ubicación en Geoapify / OpenStreetMap ↗</a>
         <iframe class="mapa" data-mapa title="Ubicación seleccionada en Geoapify / OpenStreetMap" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
         <label class="opcion"><input type="checkbox" name="confirmar_direccion" value="si" data-confirmar-direccion> Confirmo que este punto corresponde al domicilio.</label>
+        <label>Referencias <span data-referencias-nota>(opcional)</span><textarea name="referencias" maxlength="300" rows="2" data-referencias placeholder="Ej. casa azul de dos pisos, portón negro, entre calle Hidalgo y Juárez"></textarea></label>
         <small>Resultados de Geoapify / OpenStreetMap. La coincidencia en el mapa no acredita residencia.</small>
     </section>

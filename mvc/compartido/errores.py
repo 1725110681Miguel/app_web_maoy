@@ -44,12 +44,12 @@ def _pagina(codigo: int, mensaje: str) -> str:
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{html.escape(titulo)} · AdoPetMyao</title>
-    <link rel="icon" href="/static/imagenes/favicon.svg?v=16" type="image/svg+xml">
-    <link rel="stylesheet" href="/static/css/estilos.css?v=16">
+    <link rel="icon" href="/static/imagenes/favicon.svg?v=17" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/css/estilos.css?v=17">
 </head>
 <body class="pagina-error">
     <main class="error-caja">
-        <img src="/static/imagenes/logo.svg?v=16" width="72" height="72" alt="AdoPetMyao">
+        <img src="/static/imagenes/logo.svg?v=17" width="72" height="72" alt="AdoPetMyao">
         <p class="eyebrow">ERROR {codigo}</p>
         <h1>{html.escape(titulo)}</h1>
         <div data-avisos><p class="alerta error" role="alert">{html.escape(mensaje)}</p></div>

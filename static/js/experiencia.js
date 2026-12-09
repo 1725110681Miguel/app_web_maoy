@@ -15,14 +15,34 @@ for (const zona of document.querySelectorAll('[data-direccion]')) {
     const resultados = zona.querySelector('[data-resultados]');
     const mapa = zona.querySelector('[data-mapa]');
     const enlace = zona.querySelector('[data-mapa-enlace]');
+    const sinNumero = zona.querySelector('[data-sin-numero]');
+    const referencias = zona.querySelector('[data-referencias]');
+    const notaReferencias = zona.querySelector('[data-referencias-nota]');
+    const pregunta = zona.querySelector('[data-pregunta-ubicacion]');
+    const preguntaTexto = zona.querySelector('[data-pregunta-texto]');
+    const botonGps = zona.querySelector('[data-ubicacion-actual]');
     let version = 0;
+    function mostrarMapa(fila) {
+        enlace.href = fila.mapa_url;enlace.hidden = false;
+        if(fila.embed_url) {mapa.src=fila.embed_url;mapa.hidden=false;}
+        else {mapa.hidden=true;mapa.removeAttribute('src');}
+    }
+    function actualizarReferencias() {
+        const obligatorio = sinNumero.checked;
+        referencias.required = obligatorio && !zona.hidden;
+        referencias.minLength = obligatorio ? 10 : 0;
+        notaReferencias.textContent = obligatorio ? '(obligatorio: cómo encontrar tu casa sin número)' : '(opcional)';
+    }
     function limpiar() {
         version++;
-        token.value = ''; confirmar.checked = false; mapa.hidden = true;
+        token.value = ''; confirmar.checked = false; mapa.hidden = true; pregunta.hidden = true;
         mapa.removeAttribute('src'); enlace.hidden = true;enlace.removeAttribute('href');resultados.replaceChildren();
-        estado.textContent = 'Busca y selecciona la dirección para confirmarla.';
+        estado.textContent = 'Busca tu dirección o usa tu ubicación actual, como al compartirla por mensaje.';
     }
     texto.addEventListener('input', limpiar);
+    // Al marcar o desmarcar S/N se vuelve a evaluar la coincidencia elegida.
+    sinNumero.addEventListener('change', () => {actualizarReferencias(); resultados.querySelector('[aria-pressed="true"]')?.click();});
+    actualizarReferencias();
     zona.querySelector('[data-buscar-direccion]').addEventListener('click', async (evento) => {
         limpiar();
         if (!zona.querySelector('[data-consentimiento]').checked) {estado.textContent = 'Autoriza la consulta con el proveedor antes de buscar.';return;}
@@ -31,15 +51,16 @@ for (const zona of document.querySelectorAll('[data-direccion]')) {
         try {
             const filas = await consultarMapa({texto:texto.value, consentimiento:'si'});
             if (actual !== version) return;
-            estado.textContent = filas.length ? 'Elige la coincidencia con tu calle y número.' : 'No encontramos esa dirección. Revisa calle, número y ciudad e intenta de nuevo.';
+            estado.textContent = filas.length ? 'Elige la coincidencia con tu calle y número.' : 'No encontramos esa dirección. Revisa calle, número y ciudad, o usa tu ubicación actual.';
             for (const fila of filas) {
                 const opcion = document.createElement('button');opcion.type = 'button';opcion.textContent = fila.direccion;
                 opcion.addEventListener('click', () => {
                     token.value = fila.token;confirmar.checked = false;
-                    estado.textContent = fila.calle && fila.numero && fila.precisa ? 'Revisa el punto y confirma el domicilio.' : 'Este resultado es aproximado o no tiene calle y número. Busca una dirección más precisa.';
-                    enlace.href = fila.mapa_url;enlace.hidden = false;
-                    if(fila.embed_url) {mapa.src=fila.embed_url;mapa.hidden=false;}
-                    else {mapa.hidden=true;mapa.removeAttribute('src');}
+                    if (fila.calle && fila.numero && fila.precisa) estado.textContent = 'Revisa el punto y confirma el domicilio.';
+                    else if (sinNumero.checked && fila.nivel_calle) estado.textContent = 'Casa sin número: revisa que el punto esté en tu calle, confirma y escribe las referencias.';
+                    else if (fila.nivel_calle && !fila.numero) estado.textContent = 'Este resultado no tiene número. Si tu casa no tiene, marca “Mi casa no tiene número (S/N)”, o usa tu ubicación actual.';
+                    else estado.textContent = 'Este resultado es aproximado. Busca una dirección más precisa o usa tu ubicación actual.';
+                    mostrarMapa(fila);
                     for (const b of resultados.children) b.setAttribute('aria-pressed', String(b === opcion));
                 });
                 resultados.append(opcion);
@@ -47,12 +68,48 @@ for (const zona of document.querySelectorAll('[data-direccion]')) {
         } catch (error) { if(actual === version) estado.textContent = error.message; }
         finally {boton.disabled = false;}
     });
+    botonGps.addEventListener('click', () => {
+        limpiar();
+        if (!zona.querySelector('[data-consentimiento]').checked) {estado.textContent = 'Autoriza la consulta con el proveedor antes de usar tu ubicación.';return;}
+        if (!window.isSecureContext || !navigator.geolocation) {estado.textContent = 'Tu ubicación solo puede leerse en HTTPS o en http://localhost.';return;}
+        const actual = version;
+        botonGps.disabled = true;estado.textContent = 'Obteniendo tu ubicación… acepta el permiso del navegador.';
+        navigator.geolocation.getCurrentPosition(async posicion => {
+            try {
+                const {latitude, longitude, accuracy} = posicion.coords;
+                const filas = await consultarMapa({lat:latitude, lon:longitude, precision:Math.round(accuracy || 0), consentimiento:'si'});
+                if (actual !== version) return;
+                const fila = filas[0];
+                if (!fila) throw new Error('No pudimos identificar una dirección en ese punto. Intenta de nuevo o escríbela.');
+                texto.value = fila.direccion;token.value = fila.token;
+                mostrarMapa(fila);
+                const margen = fila.precision_m ? ` (precisión aproximada: ${fila.precision_m} m)` : '';
+                preguntaTexto.textContent = fila.direccion + margen;
+                pregunta.hidden = false;
+                estado.textContent = fila.precision_m > 150 ? 'La señal es poco precisa. Revisa bien el punto en el mapa; si no es tu casa, busca la dirección.' : 'Revisa el punto en el mapa.';
+                pregunta.querySelector('[data-ubicacion-si]').focus();
+            } catch(error) {if (actual === version) estado.textContent = error.message;}
+            finally {botonGps.disabled = false;}
+        }, error => {
+            estado.textContent = error.code === 1 ? 'No se autorizó la ubicación. Permite el acceso o escribe tu dirección.' : 'No se pudo obtener tu ubicación. Intenta de nuevo o escribe tu dirección.';
+            botonGps.disabled = false;
+        }, {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+    });
+    pregunta.querySelector('[data-ubicacion-si]').addEventListener('click', () => {
+        confirmar.checked = true;pregunta.hidden = true;
+        estado.textContent = '¡Listo! Ubicación confirmada. Agrega referencias para que el refugio encuentre tu casa fácilmente.';
+        referencias.focus();
+    });
+    pregunta.querySelector('[data-ubicacion-no]').addEventListener('click', () => {
+        limpiar();texto.value = '';texto.focus();
+        estado.textContent = 'Escribe tu dirección y pulsa “Buscar dirección”.';
+    });
     if (zona.hasAttribute('data-solo-refugio')) {
         function cambiarRol() {
             const mostrar = document.querySelector('[name="rol"]:checked')?.value === 'Publicador';
             zona.hidden = !mostrar;
-            for(const campo of zona.querySelectorAll('input,button')) campo.disabled = !mostrar;
-            texto.required = mostrar;confirmar.required = mostrar;
+            for(const campo of zona.querySelectorAll('input,button,textarea')) campo.disabled = !mostrar;
+            texto.required = mostrar;confirmar.required = mostrar;actualizarReferencias();
             if (!mostrar) limpiar();
         }
         document.querySelectorAll('[name="rol"]').forEach(campo => campo.addEventListener('change', cambiarRol));cambiarRol();

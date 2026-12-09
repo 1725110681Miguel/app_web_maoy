@@ -135,7 +135,7 @@ class ExperienciaTest(unittest.TestCase):
     @patch('mvc.modulo3_solicitudes.models.solicitudes.ejecutar')
     def test_solicitud_usa_rpc_que_guarda_evidencias(self, ejecutar):
         from mvc.modulo3_solicitudes.models.solicitudes import enviar
-        enviar(1,2,{'evaluacion_hogar':{'fotos':[]}})
+        enviar(1,2,{'evaluacion_hogar':{'fotos':[{'archivo':'a.jpg'},{'archivo':'b.jpg'}],'permiso_vivienda':True}})
         self.assertEqual(ejecutar.call_args.args[0],'adopet_enviar_v2')
     def test_direccion_manipulada_se_rechaza(self):
         web.ctx.session.direcciones = {'token':self.lugar}

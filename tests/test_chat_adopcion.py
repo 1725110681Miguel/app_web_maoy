@@ -94,3 +94,58 @@ class AdopcionTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UbicacionTest(unittest.TestCase):
+    """Dirección con número, casa sin número (S/N) y ubicación actual (GPS)."""
+
+    def _validar(self, resultado, **datos):
+        import time
+        from mvc.compartido.ubicacion import ubicacion_confirmada
+        base = {"fecha": time.time(), "place_id": "p", "mapa_url": "https://osm/x", "calle": "Hidalgo", "numero": "",
+                "precisa": False, "nivel_calle": True, "origen": "busqueda", "consulta": "Calle Hidalgo, Tulancingo"}
+        web.ctx.session = Sesion(direcciones={"t": dict(base, **resultado)})
+        entrada = {"direccion_token": "t", "confirmar_direccion": "si", "direccion": "Calle Hidalgo, Tulancingo", **datos}
+        return ubicacion_confirmada(entrada)
+
+    def test_sin_numero_pide_marcar_sn(self):
+        with self.assertRaisesRegex(ValueError, "no tiene número"):
+            self._validar({})
+
+    def test_sin_numero_exige_referencias(self):
+        with self.assertRaisesRegex(ValueError, "Referencias"):
+            self._validar({}, sin_numero="si", referencias="azul")
+        lugar = self._validar({}, sin_numero="si", referencias="Casa azul, portón negro")
+        self.assertTrue(lugar["direccion"].endswith("(S/N)"))
+        self.assertEqual(lugar["referencias"], "Casa azul, portón negro")
+
+    def test_sin_numero_rechaza_solo_colonia(self):
+        with self.assertRaisesRegex(ValueError, "solo encontró la zona"):
+            self._validar({"nivel_calle": False}, sin_numero="si", referencias="Casa azul, portón negro")
+
+    def test_ubicacion_actual_confirmada(self):
+        lugar = self._validar({"origen": "gps", "calle": "", "nivel_calle": False, "precision_m": 12})
+        self.assertEqual(lugar["origen"], "Ubicación actual del dispositivo")
+        self.assertEqual(lugar["precision_m"], 12)
+
+    def test_ubicacion_actual_sin_confirmar(self):
+        with self.assertRaisesRegex(ValueError, "Confirma"):
+            self._validar({"origen": "gps"}, confirmar_direccion="")
+
+    def test_con_numero_sigue_igual(self):
+        lugar = self._validar({"numero": "12", "precisa": True})
+        self.assertEqual(lugar["direccion"], "Calle Hidalgo, Tulancingo")
+
+
+class EnvioSolicitudTest(unittest.TestCase):
+    def test_envia_tipos_json_y_avisa_si_faltan_fotos(self):
+        hogar = {"fotos": [{"archivo": "a.jpg"}, {"archivo": "b.jpg"}], "permiso_vivienda": "si", "consentimiento": "si"}
+        with patch.object(solicitudes, "ejecutar") as ejecutar:
+            solicitudes.enviar(1, 2, {"evaluacion_hogar": hogar})
+        enviado = ejecutar.call_args.args[1]["respuestas"]["evaluacion_hogar"]
+        self.assertIs(enviado["permiso_vivienda"], True)
+        self.assertIs(enviado["consentimiento"], True)
+        web.ctx.status = "200 OK"
+        with patch.object(solicitudes, "ejecutar") as ejecutar, self.assertRaises(web.HTTPError):
+            solicitudes.enviar(1, 2, {"evaluacion_hogar": {"fotos": [{"archivo": "a.jpg"}]}})
+        ejecutar.assert_not_called()

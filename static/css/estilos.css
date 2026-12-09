@@ -493,7 +493,7 @@ body.pantalla-acceso main.acceso { width: 100%; max-width: none; padding: 0; min
 }
 .encabezado-seccion::after {
     content: ""; position: absolute; z-index: -1; right: -2rem; bottom: -3rem; width: 16rem; aspect-ratio: 680/440;
-    background: url("/static/imagenes/companeros.svg?v=16") center / contain no-repeat; opacity: .9; animation: flotar 8s ease-in-out infinite;
+    background: url("/static/imagenes/companeros.svg?v=17") center / contain no-repeat; opacity: .9; animation: flotar 8s ease-in-out infinite;
 }
 .encabezado-seccion h1 { margin: 0 0 .4rem; color: white; font-size: clamp(2rem, 4vw, 3.2rem); }
 .encabezado-seccion p { margin: 0; color: #f1fbf5; max-width: 40ch; }
@@ -962,3 +962,13 @@ form.chat-redactar { display: flex; align-items: flex-end; gap: .6rem; max-width
     .boton-enviar { padding-inline: 1rem; }
     .boton-enviar svg { display: none; }
 }
+
+/* Dirección: ubicación actual (GPS), casas sin número y confirmación */
+.direccion-acciones { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.zona-direccion button.secundario { background: var(--superficie); color: var(--titulo); border: 1.5px solid var(--verde-claro); box-shadow: none; }
+.zona-direccion button.secundario:hover { background: var(--cielo); }
+.pregunta-ubicacion { padding: 1rem 1.1rem; border-radius: 1rem; background: var(--cielo); border: 1.5px solid var(--verde-claro); display: grid; gap: .7rem; animation: entrada-suave .35s ease both; }
+.pregunta-ubicacion p { margin: 0; color: var(--titulo); }
+.pregunta-ubicacion strong { display: block; font-size: 1.05rem; margin-bottom: .2rem; }
+.zona-direccion textarea { min-height: 3.4rem; }
+@keyframes entrada-suave { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

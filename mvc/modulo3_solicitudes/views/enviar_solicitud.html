@@ -13,6 +13,10 @@ $if hogar:
     <h2>Su futuro hogar</h2>
     <dl>
         <dt>Dirección localizada</dt><dd>$hogar['ubicacion']['direccion']</dd>
+        $if hogar['ubicacion'].get('referencias'):
+            <dt>Referencias del domicilio</dt><dd>$hogar['ubicacion']['referencias']</dd>
+        $if hogar['ubicacion'].get('origen'):
+            <dt>Cómo se localizó</dt><dd>$hogar['ubicacion']['origen']$(' (±%s m)' % hogar['ubicacion']['precision_m'] if hogar['ubicacion'].get('precision_m') else '')</dd>
         <dt>Permiso de vivienda</dt><dd>$("Sí" if hogar.get("permiso_vivienda") else "No")</dd>
         <dt>Tiempo sin compañía</dt><dd>$hogar['horas_solo'] horas al día</dd>
         <dt>Rutina de cuidados</dt><dd>$hogar['plan_cuidados']</dd>
