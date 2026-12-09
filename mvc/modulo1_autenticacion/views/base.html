@@ -5,16 +5,22 @@ $def with (contenido)
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>$contenido.titulo · AdoPetMyao</title>
-    <link rel="stylesheet" href="/static/css/estilos.css?v=4">
+    <meta name="theme-color" content="#2b8a57">
+    <link rel="icon" href="/static/imagenes/favicon.svg?v=16" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/css/estilos.css?v=16">
+    <script src="/static/js/arranque.js?v=16"></script>
 </head>
-<body>
+<body class="$contenido.get('cuerpo', '')">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-$:navegacion()
+$if contenido.get('cuerpo') != 'pantalla-acceso':
+    $:navegacion()
 <main id="contenido" class="acceso">
     $:contenido
 </main>
-<footer>AdoPetMyao · Adopción responsable, una historia a la vez.<span><a href="/privacidad">Privacidad</a> · <a href="/terminos">Condiciones de uso</a></span></footer>
-    <script src="/static/js/experiencia.js" defer></script>
-    <script src="/static/js/easter-egg.js"></script>
+$if contenido.get('cuerpo') != 'pantalla-acceso':
+    <footer>AdoPetMyao · Adopción responsable, una historia a la vez.<span><a href="/privacidad">Privacidad</a> · <a href="/terminos">Condiciones de uso</a></span></footer>
+<script src="/static/js/experiencia.js?v=16" defer></script>
+<script src="/static/js/animaciones.js?v=16" defer></script>
+<script src="/static/js/easter-egg.js?v=16" defer></script>
 </body>
 </html>

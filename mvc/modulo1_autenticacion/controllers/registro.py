@@ -6,6 +6,7 @@ from typing import Dict, List
 
 import web
 
+from mvc.compartido.seguridad import password_robusta
 from mvc.compartido.sesion import consultar_sesion
 from .comun import avisar, csrf, csrf_valido, render, sin_cache
 from ..models.usuarios import CorreoDuplicado, PasswordRechazada, ServicioNoDisponible, registrar
@@ -28,6 +29,8 @@ def validar(datos: Dict[str, str]) -> List[str]:
         errores.append("Escribe un correo electrónico válido.")
     if datos["password"] and not 8 <= len(datos["password"]) <= 72:
         errores.append("La contraseña debe tener entre 8 y 72 caracteres.")
+    elif datos["password"] and not password_robusta(datos["password"]):
+        errores.append("La contraseña debe incluir al menos una letra y un número.")
     if datos["telefono"] and not TELEFONO.fullmatch(datos["telefono"]):
         errores.append("Escribe un teléfono válido (solo números, de 8 a 20 caracteres).")
     if datos["rol"] and datos["rol"] not in ROLES:

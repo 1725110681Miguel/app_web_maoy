@@ -1,28 +1,138 @@
 $def with (correo, error, aviso, token)
 $var titulo: Bienvenido
-<div class="portada-login">
-    <section class="historia">
-        <p class="eyebrow">UN ENCUENTRO. TODA UNA VIDA.</p>
-        <h1>Su próximo hogar<br>puede ser <em>contigo.</em></h1>
-        <p>Conectamos mascotas, refugios y personas que creen en las segundas oportunidades.</p>
-        <img class="hero-animal" src="/static/imagenes/companeros.svg" alt="Ilustración de un perro y un gato juntos bajo un corazón">
-        <div class="confianza"><span>01 · Conoce</span><span>02 · Conecta</span><span>03 · Adopta</span></div>
-    </section>
-    <section class="login-tarjeta">
-        <p class="eyebrow">QUÉ BUENO TENERTE AQUÍ</p>
-        <h2>Inicia una nueva historia</h2>
-        <p>Entra a tu cuenta para continuar.</p>
-        $if aviso:
-            <p class="alerta exito" role="status">$aviso</p>
-        $if error:
-            <p class="alerta error" role="alert">$error</p>
-        <form method="post" action="/login">
-            <input type="hidden" name="csrf" value="$token">
-            <label>Correo electrónico<input type="email" name="correo" value="$correo" maxlength="100" autocomplete="email" placeholder="tu@correo.com" required></label>
-            <label>Contraseña<input type="password" name="password" autocomplete="current-password" placeholder="Tu contraseña" required></label>
-            <button type="submit">Entrar a mi cuenta →</button>
-            <p>¿Primera vez aquí? <a href="/registro">Crea tu cuenta</a></p>
-        </form>
-        <p class="ayuda">¿Eres un refugio? Regístrate para publicar mascotas y acompañar cada adopción.</p>
-    </section>
+$var cuerpo: pantalla-acceso
+<div class="escena-acceso" data-escena>
+    <div class="tarjeta-acceso" data-tarjeta>
+        <section class="panel-form" data-mitad="izquierda" aria-labelledby="titulo-login">
+            <a class="marca-acceso" href="/" aria-label="AdoPetMyao, inicio">
+                <svg class="logo-huella" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="currentColor"/><g fill="#fff"><ellipse cx="20" cy="26" rx="5" ry="7"/><ellipse cx="29" cy="18" rx="5" ry="7"/><ellipse cx="39" cy="18" rx="5" ry="7"/><ellipse cx="47" cy="27" rx="5" ry="7"/><path d="M33 31c-9 0-15 9-15 15 0 5 5 6 8 5 3-1 5-2 7-2s4 1 7 2c3 1 8 0 8-5 0-6-6-15-15-15z"/></g></svg>
+                <span>AdoPet<b>Myao</b><small>ENCUENTROS QUE CAMBIAN VIDAS</small></span>
+            </a>
+
+            <div class="bloque-form">
+                <p class="eyebrow">QUÉ BUENO VERTE DE NUEVO</p>
+                <h1 id="titulo-login">Inicia sesión</h1>
+                <p class="subtitulo-acceso">Tu próximo gran amigo te está esperando.</p>
+
+                <div class="avisos-acceso" data-avisos aria-live="polite">
+                    $if aviso:
+                        <p class="alerta exito" role="status">$aviso</p>
+                    $if error:
+                        <p class="alerta error" role="alert">$error</p>
+                </div>
+
+                <form class="formulario-acceso" method="post" action="/login" data-login>
+                    <input type="hidden" name="csrf" value="$token">
+                    <label class="campo-icono">
+                        <span class="visualmente-oculto">Correo electrónico</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+                        <input type="email" name="correo" value="$correo" maxlength="100" autocomplete="username" placeholder="Correo electrónico" required>
+                    </label>
+                    <label class="campo-icono">
+                        <span class="visualmente-oculto">Contraseña</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                        <input type="password" name="password" maxlength="72" autocomplete="current-password" placeholder="Contraseña" required data-password>
+                        <button type="button" class="ver-password" data-ver-password aria-label="Mostrar contraseña" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </label>
+                    <button type="submit" class="boton-acceso" data-enviar>
+                        <span>Entrar</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                    <div class="fila-extra">
+                        <span class="candado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6z"/></svg> Conexión cifrada</span>
+                        <a href="/registro">¿Primera vez? Crea tu cuenta</a>
+                    </div>
+                </form>
+
+                <p class="nota-refugio">¿Eres un refugio? Regístrate para publicar mascotas y acompañar cada adopción.</p>
+            </div>
+            <div class="puntos-acceso" aria-hidden="true"><i></i><i></i><i></i></div>
+        </section>
+
+        <section class="panel-arte" data-mitad="derecha" aria-label="Bienvenida a AdoPetMyao">
+            <nav class="mini-nav" aria-label="Enlaces de bienvenida">
+                <a href="/privacidad">Privacidad</a>
+                <a href="/terminos">Condiciones</a>
+                <a class="pastilla" href="/registro">Regístrate</a>
+            </nav>
+
+            <div class="bienvenida-texto">
+                <h2>Bienvenido<span>.</span></h2>
+                <div class="frases" data-frases>
+                    <p class="activa">Conoce su historia. Cada mascota merece una segunda oportunidad.</p>
+                    <p>Conecta con refugios que cuidan cada detalle de la adopción.</p>
+                    <p>Adopta y acompaña su bienestar mes con mes.</p>
+                </div>
+                <p class="registro-cta">¿Aún no tienes cuenta? <a href="/registro">Regístrate ahora</a></p>
+                <div class="indicadores" aria-hidden="true"><i class="activa"></i><i></i><i></i></div>
+            </div>
+
+            <!-- Escena ilustrada: sol, nubes, colinas y mascotas que pasean -->
+            <div class="paisaje" aria-hidden="true">
+                                <span class="sol"></span>
+                <span class="nube nube-1"></span>
+                <span class="nube nube-2"></span>
+                <span class="nube nube-3"></span>
+                <span class="mariposa"><i></i><i></i></span>
+
+                <svg class="colinas" viewBox="0 0 1200 320" preserveAspectRatio="none">
+                    <path class="colina-fondo" d="M0 170C180 90 360 120 520 160S860 90 1040 120 1200 150 1200 150V320H0Z"/>
+                    <path class="colina-media" d="M0 220C200 160 380 200 560 215S920 160 1200 200V320H0Z"/>
+                    <path class="colina-frente" d="M0 262C240 238 520 250 760 246S1060 236 1200 244V320H0Z"/>
+                </svg>
+
+                <div class="huellas-camino"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+                <div class="paseo">
+                    <!-- Perro -->
+                    <svg class="mascota perro" viewBox="0 0 170 120">
+                        <ellipse class="sombra" cx="80" cy="112" rx="58" ry="5"/>
+                        <path class="cola" d="M34 52C22 46 16 34 18 22" />
+                        <g class="pata pata-a"><rect x="40" y="62" width="11" height="44" rx="5.5"/></g>
+                        <g class="pata pata-b atras"><rect x="52" y="62" width="11" height="44" rx="5.5"/></g>
+                        <g class="pata pata-b"><rect x="96" y="62" width="11" height="44" rx="5.5"/></g>
+                        <g class="pata pata-a atras"><rect x="108" y="62" width="11" height="44" rx="5.5"/></g>
+                        <rect class="cuerpo" x="30" y="40" width="94" height="36" rx="18"/>
+                        <ellipse class="mancha-perro" cx="62" cy="50" rx="14" ry="9"/>
+                        <g class="cabeza">
+                            <path class="collar" d="M112 56q8 6 16 0"/>
+                            <circle class="cuerpo" cx="128" cy="38" r="21"/>
+                            <ellipse class="cuerpo" cx="146" cy="45" rx="13" ry="9.5"/>
+                            <circle class="nariz" cx="157" cy="41" r="4"/>
+                            <circle class="ojo" cx="134" cy="32" r="2.8"/>
+                            <path class="oreja" d="M116 22c-9 2-12 14-8 26 3 6 9 4 10-2z"/>
+                        </g>
+                    </svg>
+                    <!-- Gato -->
+                    <svg class="mascota gato" viewBox="0 0 150 120">
+                        <ellipse class="sombra" cx="70" cy="112" rx="48" ry="4.5"/>
+                        <path class="cola" d="M30 56C12 50 8 26 20 14" />
+                        <g class="pata pata-a"><rect x="34" y="66" width="9" height="40" rx="4.5"/></g>
+                        <g class="pata pata-b atras"><rect x="45" y="66" width="9" height="40" rx="4.5"/></g>
+                        <g class="pata pata-b"><rect x="84" y="66" width="9" height="40" rx="4.5"/></g>
+                        <g class="pata pata-a atras"><rect x="95" y="66" width="9" height="40" rx="4.5"/></g>
+                        <rect class="cuerpo" x="26" y="48" width="82" height="30" rx="15"/>
+                        <path class="raya" d="M54 49v10M64 49v12M74 49v10"/>
+                        <g class="cabeza">
+                            <path class="cuerpo" d="M100 30l2-20 12 13h8l12-13 2 20z"/>
+                            <path class="oreja-int" d="M104 26l1-9 6 7zM132 26l-1-9-6 7z"/>
+                            <circle class="cuerpo" cx="118" cy="40" r="19"/>
+                            <path class="ojo-gato" d="M108 38q3-3 6 0M122 38q3-3 6 0"/>
+                            <path class="nariz-gato" d="M116 45h4l-2 2.5z"/>
+                            <path class="bigote" d="M106 47l-12-2M106 50l-12 2M130 47l12-2M130 50l12 2"/>
+                        </g>
+                    </svg>
+                    <!-- Pelota -->
+                    <svg class="pelota" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><path d="M6 15c8 4 20 4 28 0M6 25c8-4 20-4 28 0"/></svg>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="portal" aria-hidden="true">
+        <div class="portal-pasos"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p>Preparando tu próximo encuentro…</p>
+    </div>
 </div>

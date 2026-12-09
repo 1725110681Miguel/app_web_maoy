@@ -6,6 +6,7 @@ import web
 
 from .comun import csrf_valido
 from ..models import sesiones
+from mvc.compartido.sesion import olvidar_verificacion
 from ..models.usuarios import revocar_token_auth
 
 logger = logging.getLogger(__name__)
@@ -21,6 +22,7 @@ class CerrarSesion:
             raise web.seeother("/")
         token = sesion.get("token")
         if token:
+            olvidar_verificacion(token)
             sesiones.cerrar(token)
             revocar_token_auth(token)
         try:

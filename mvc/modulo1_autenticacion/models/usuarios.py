@@ -6,8 +6,8 @@ from typing import Any, Dict, Optional, Tuple
 from postgrest.exceptions import APIError
 from supabase_auth.errors import AuthApiError, AuthError
 
-from mvc.compartido.conexion import obtener_cliente
-from mvc.compartido.seguridad import cifrar_password
+from mvc.compartido.conexion import cliente_aislado, obtener_cliente
+from mvc.compartido.seguridad import cifrar_password, necesita_rehash
 
 logger = logging.getLogger(__name__)
 
@@ -97,7 +97,7 @@ def autenticar(correo: str, password: str) -> Optional[Tuple[str, str]]:
     try:
         # Cliente aparte: al iniciar sesión, el SDK cambia su encabezado de
         # autorización al JWT del usuario, y las tablas solo aceptan service_role.
-        cliente = obtener_cliente()
+        cliente = cliente_aislado()
         respuesta = cliente.auth.sign_in_with_password({"email": correo, "password": password})
     except AuthApiError as error:
         logger.info("Inicio de sesión rechazado (%s).", getattr(error, "code", "auth"))
@@ -126,6 +126,21 @@ def buscar(auth_id: str, correo: str) -> Optional[Dict[str, Any]]:
     except Exception as error:
         logger.error("Error 17 al consultar el usuario (%s).", type(error).__name__)
         raise ServicioNoDisponible() from None
+
+
+def actualizar_hash(id_usuario: int, password: str) -> None:
+    """Re-cifra la copia local de la contraseña con el algoritmo vigente (scrypt)
+    si estaba guardada con uno anterior. Solo se llama tras validar la
+    contraseña con Supabase Auth. Si falla, no impide el inicio de sesión."""
+    try:
+        cliente = obtener_cliente()
+        filas = (cliente.table("usuarios").select("password")
+                 .eq("id_usuario", id_usuario).limit(1).execute().data)
+        if filas and necesita_rehash(filas[0].get("password")):
+            cliente.table("usuarios").update({"password": cifrar_password(password)}).eq("id_usuario", id_usuario).execute()
+            logger.info("Contraseña re-cifrada con el algoritmo vigente.")
+    except Exception as error:
+        logger.warning("Error 21 al actualizar el cifrado de la contraseña (%s).", type(error).__name__)
 
 
 def revocar_token_auth(token: str) -> None:

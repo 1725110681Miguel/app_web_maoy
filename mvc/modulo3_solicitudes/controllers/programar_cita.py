@@ -6,7 +6,7 @@ import web
 from mvc.compartido.sesion import validar_sesion
 from .comun import csrf, denegar, error_formulario, formulario, render, validar_enlace
 from ..models.citas import programar
-from ..models.solicitudes import activa, detalle
+from ..models.solicitudes import detalle
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +16,7 @@ class ProgramarCita:
         solicitud = validar_enlace(enlace)
         usuario = validar_sesion(["Publicador"])
         fila = detalle(usuario, solicitud)
-        if not activa(fila) or fila["estado_solicitud"] != "Aprobada":
+        if fila["estado_solicitud"] != "Aprobada":
             denegar()
         return render.programar_cita(fila["mascotas"]["nombre"], csrf())
 

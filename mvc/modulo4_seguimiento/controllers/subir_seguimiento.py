@@ -60,6 +60,8 @@ class SubirSeguimiento:
             texto_claro(comentario, "Reporte de salud", 10, 2000)
         except ValueError as error:
             error_formulario(str(error))
+        if datos.get("foto_evidencia_origen") != "camara":
+            error_formulario("Toma la foto con la cámara en este momento; no se aceptan fotos guardadas.")
         nombre_foto = guardar_foto_seguimiento(datos.get("foto_evidencia"))
         try:
             from mvc.compartido.conexion import obtener_cliente
@@ -77,4 +79,6 @@ class SubirSeguimiento:
             logger.error("Error 12 al registrar reporte de seguimiento (%s).", type(error).__name__)
             raise
 
+        from mvc.compartido.interfaz import olvidar_pendientes
+        olvidar_pendientes(usuario["id_usuario"])
         raise web.seeother("/subir_seguimiento")

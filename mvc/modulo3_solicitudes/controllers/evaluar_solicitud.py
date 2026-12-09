@@ -4,7 +4,7 @@ import web
 
 from mvc.compartido.sesion import validar_sesion
 from .comun import csrf, denegar, error_formulario, formulario, render, validar_enlace
-from ..models.solicitudes import activa, cambiar, detalle
+from ..models.solicitudes import activa, cambiar, cerrar_adopcion, detalle
 
 logger = logging.getLogger(__name__)
 
@@ -30,4 +30,6 @@ class EvaluarSolicitud:
         if len(motivo) > 1500:
             error_formulario("El motivo admite hasta 1500 caracteres.")
         cambiar(usuario["id_usuario"], solicitud, estado, motivo)
+        if estado == "Aprobada":
+            cerrar_adopcion(solicitud)
         raise web.seeother("/lista_solicitudes")

@@ -75,7 +75,7 @@ class TestModulo4Seguimiento(unittest.TestCase):
                 patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.validar_sesion", return_value={"id_usuario": 5, "rol": "Adoptante"}),
                 patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.verificar_adopcion_adoptante", return_value={"id_solicitud": 1, "mascotas": {"nombre": "Luna"}}),
                 patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.registrar_reporte", return_value=77) as mock_rpc,
-                patch("web.input", return_value={"csrf": "token-csrf-valido", "comentario": "Se encuentra muy sana y feliz en casa.", "foto_evidencia": archivo}),
+                patch("web.input", return_value={"csrf": "token-csrf-valido", "comentario": "Se encuentra muy sana y feliz en casa.", "foto_evidencia": archivo, "foto_evidencia_origen": "camara"}),
             ):
                 with self.assertRaises(web.SeeOther):
                     SubirSeguimiento().POST(enlace)
@@ -85,13 +85,28 @@ class TestModulo4Seguimiento(unittest.TestCase):
                 self.assertTrue(archivos[0].name.endswith("_foto_luna.png"))
                 mock_rpc.assert_called_once()
 
+    def test_subir_seguimiento_rechaza_foto_que_no_es_de_la_camara(self) -> None:
+        enlace = firmar(10)
+        archivo = SimpleNamespace(filename="guardada.jpg", value=b"\xff\xd8\xff" + b"imagen")
+        with (
+            patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.validar_sesion", return_value={"id_usuario": 5, "rol": "Adoptante"}),
+            patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.verificar_adopcion_adoptante", return_value={"id_solicitud": 1, "mascotas": {"nombre": "Luna"}}),
+            patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.registrar_reporte") as mock_rpc,
+            patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.guardar_foto_seguimiento") as mock_guardar,
+            patch("web.input", return_value={"csrf": "token-csrf-valido", "comentario": "Se encuentra muy sana y feliz en casa.", "foto_evidencia": archivo, "foto_evidencia_origen": "archivo"}),
+        ):
+            with self.assertRaises(web.HTTPError):
+                SubirSeguimiento().POST(enlace)
+        mock_guardar.assert_not_called()
+        mock_rpc.assert_not_called()
+
     def test_subir_seguimiento_rechaza_extension_peligrosa_y_limpia_si_falla_rpc(self) -> None:
         enlace = firmar(10)
         archivo_malo = SimpleNamespace(filename="script.exe", value=b"MZ...")
         with (
             patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.validar_sesion", return_value={"id_usuario": 5, "rol": "Adoptante"}),
             patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.verificar_adopcion_adoptante", return_value={"id_solicitud": 1, "mascotas": {"nombre": "Luna"}}),
-            patch("web.input", return_value={"csrf": "token-csrf-valido", "comentario": "Comentario suficientemente largo.", "foto_evidencia": archivo_malo}),
+            patch("web.input", return_value={"csrf": "token-csrf-valido", "comentario": "Comentario suficientemente largo.", "foto_evidencia": archivo_malo, "foto_evidencia_origen": "camara"}),
         ):
             with self.assertRaises(web.HTTPError):
                 SubirSeguimiento().POST(enlace)
@@ -107,7 +122,7 @@ class TestModulo4Seguimiento(unittest.TestCase):
                 patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.validar_sesion", return_value={"id_usuario": 5, "rol": "Adoptante"}),
                 patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.verificar_adopcion_adoptante", return_value={"id_solicitud": 1, "mascotas": {"nombre": "Luna"}}),
                 patch("mvc.modulo4_seguimiento.controllers.subir_seguimiento.registrar_reporte", side_effect=RuntimeError("Fallo DB")),
-                patch("web.input", return_value={"csrf": "token-csrf-valido", "comentario": "Comentario suficientemente largo.", "foto_evidencia": archivo_jpg}),
+                patch("web.input", return_value={"csrf": "token-csrf-valido", "comentario": "Comentario suficientemente largo.", "foto_evidencia": archivo_jpg, "foto_evidencia_origen": "camara"}),
             ):
                 with self.assertRaises(RuntimeError):
                     SubirSeguimiento().POST(enlace)

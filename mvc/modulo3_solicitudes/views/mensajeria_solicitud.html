@@ -1,16 +1,115 @@
-$def with (mensajes, csrf)
-$var titulo: Conversación con el refugio / adoptante
-<p>Coordina los detalles de la adopción con la otra persona. También pueden conversar después de la adopción sobre salud, cuidados y reportes mensuales.</p>
-$if mensajes:
-    <ol class="mensajes" data-chat aria-live="polite">
-    $for m in mensajes:
-        <li class="$('propio' if m['propio'] else 'recibido')"><strong>$("Tú" if m["propio"] else "Contacto")</strong> <time>$m['fecha_envio']</time><p>$m['contenido']</p>
-        $if m['propio']:
-            <small>$("Leído" if m["leido"] else "Enviado")</small>
-        </li>
-    </ol>
-$else:
-    <ol class="mensajes" data-chat aria-live="polite"></ol>
-<form method="post"><input type="hidden" name="csrf" value="$csrf"><label>Tu mensaje<textarea name="contenido" required maxlength="4000"></textarea></label><button>Enviar mensaje</button></form>
+$def with (mensajes, csrf, c)
+$var titulo: Conversación sobre $c['mascota']
+$var chat: si
+$ refugio = c['rol'] == 'Publicador'
+<div class="chat-escena">
+    <aside class="chat-lado">
+        <a class="volver" href="/lista_solicitudes">← Volver a solicitudes</a>
+        <div class="chat-mascota">
+            $if c['foto']:
+                <img src="$c['foto']" alt="Foto de $c['mascota']" width="96" height="96">
+            $else:
+                <span class="chat-inicial" aria-hidden="true">$c['mascota'][:1]</span>
+            <div>
+                <p class="eyebrow">$("TU ADOPTANTE CUIDA A" if refugio else "CONVERSACIÓN SOBRE")</p>
+                <h1>$c['mascota']</h1>
+                <span class="estado" data-estado="$c['estado']">$("Adoptada" if c['adoptada'] else c['estado'])</span>
+            </div>
+        </div>
+        <p class="chat-intro">
+            $if refugio:
+                Acompaña a la familia: pide una foto del día cuando lo necesites y resuelve sus dudas de salud y cuidados.
+            $else:
+                ¿Algo no se ve bien? Cuéntale al refugio y envía una foto tomada en este momento para que puedan ayudarte.
+        </p>
+        <nav class="accesos" aria-label="Accesos rápidos">
+            $if not refugio and c['fotos']:
+                <button type="button" class="acceso-rapido" data-abrir-camara-chat><span aria-hidden="true">📷</span> Enviar foto ahora</button>
+            $if refugio and c['fotos']:
+                <button type="button" class="acceso-rapido" data-pedir-foto><span aria-hidden="true">📷</span> Pedir foto de hoy</button>
+            $if not refugio and c['adoptada']:
+                <a class="acceso-rapido" href="/subir_seguimiento/$c['enlace_mascota']"><span aria-hidden="true">📋</span> Reporte mensual</a>
+            $if refugio and c['estado'] == 'Aprobada':
+                <a class="acceso-rapido" href="/programar_cita/$c['enlace']"><span aria-hidden="true">📅</span> Programar cita</a>
+            $if refugio and c['adoptada']:
+                <a class="acceso-rapido" href="/auditar_seguimiento"><span aria-hidden="true">🩺</span> Reportes de salud</a>
+            <a class="acceso-rapido" href="/detalle_solicitud/$c['enlace']"><span aria-hidden="true">🏡</span> Ver solicitud</a>
+        </nav>
+        $if not c['fotos']:
+            <p class="ayuda">Las fotos en el chat se activan al ejecutar <code>sql/20261209_adopcion_chat_fotos.sql</code> en Supabase.</p>
+    </aside>
 
-<p data-chat-estado role="status"></p>
+    <section class="chat-caja" data-chat-app data-rol="$c['rol']" data-enlace="$c['enlace']" data-fotos="$('si' if c['fotos'] else 'no')" aria-label="Conversación">
+        <header class="chat-cabeza">
+            <span class="chat-avatar" aria-hidden="true">$c['contacto'][:1].upper()</span>
+            <div>
+                <strong>$c['contacto']</strong>
+                <small>$("Adoptante de " + c['mascota'] if refugio else "Refugio de " + c['mascota'])</small>
+            </div>
+            <span class="chat-en-linea" title="Se actualiza sola cada pocos segundos"></span>
+        </header>
+
+        $if not refugio and c['fotos']:
+            <div class="chat-pedido" data-chat-pedido $('' if c['foto_pendiente'] else 'hidden')>
+                <span aria-hidden="true">📷</span>
+                <p><strong>El refugio pidió una foto de hoy.</strong> Tómala ahora para mostrar cómo está $c['mascota'].</p>
+                <button type="button" data-abrir-camara-chat>Tomar foto</button>
+            </div>
+
+        <ol class="chat-lista" data-chat aria-live="polite">
+            $if not mensajes:
+                <li class="chat-vacio">Aún no hay mensajes. Saluda y cuenta cómo va todo 🐾</li>
+            $for m in mensajes:
+                $if m['tipo'] == 'pide_foto':
+                    <li class="sistema"><span aria-hidden="true">📷</span> $m['contenido'] <time>$m['fecha_envio']</time></li>
+                $else:
+                    <li class="$('propio' if m['propio'] else 'recibido')">
+                        <small class="quien">$("Tú" if m['propio'] else c['contacto'])</small>
+                        <div class="burbuja">
+                            $if m['foto']:
+                                <img src="/foto_chat/$c['enlace']/$m['id']" alt="Foto enviada en el chat" loading="lazy">
+                                <span class="foto-sello">Tomada al momento</span>
+                            <p>$m['contenido']</p>
+                        </div>
+                        <small><time>$m['fecha_envio']</time>$(" · Leído" if m['propio'] and m['leido'] else (" · Enviado" if m['propio'] else ""))</small>
+                    </li>
+        </ol>
+
+        <div class="chat-camara" data-camara-panel hidden>
+            <video playsinline autoplay muted></video>
+            <img alt="Foto capturada" data-camara-previa hidden>
+            <p role="status" data-camara-estado>Encuadra a $c['mascota'] y toca “Capturar”.</p>
+            <input type="text" maxlength="1000" placeholder="Agrega un comentario (opcional)" data-camara-comentario>
+            <div class="acciones">
+                <button type="button" data-capturar>Capturar</button>
+                <button type="button" class="secundario" data-repetir hidden>Repetir</button>
+                <button type="button" data-enviar-foto hidden>Enviar foto</button>
+                <button type="button" class="secundario" data-cerrar-camara-chat>Cerrar</button>
+            </div>
+        </div>
+
+        <div class="chips" role="group" aria-label="Respuestas rápidas">
+            $if refugio:
+                <button type="button" data-chip="¿Cómo ha comido $c['mascota'] estos días?">Alimentación</button>
+                <button type="button" data-chip="¿Ya pudo ir al veterinario? Cuéntanos cómo le fue.">Veterinario</button>
+                <button type="button" data-chip="Te recordamos revisar el calendario de vacunas de $c['mascota'].">Vacunas</button>
+                <button type="button" data-chip="¿Cómo se ha adaptado $c['mascota'] a su nuevo hogar?">Adaptación</button>
+            $else:
+                <button type="button" data-chip="Hola, noto a $c['mascota'] un poco enfermo/a. Te cuento cómo lo veo: ">Se ve enfermo/a</button>
+                <button type="button" data-chip="¿Qué alimento y porciones me recomiendas para $c['mascota']?">Alimentación</button>
+                <button type="button" data-chip="Tengo una duda sobre las vacunas de $c['mascota']: ">Vacunas</button>
+                <button type="button" data-chip="Me gustaría agendar una cita. ¿Qué días tienen disponibles?">Agendar cita</button>
+        </div>
+
+        <form class="chat-redactar" method="post" action="/mensajeria_solicitud/$c['enlace']" data-chat-form>
+            <input type="hidden" name="csrf" value="$csrf">
+            <input type="hidden" name="accion" value="texto">
+            $if c['fotos'] and not refugio:
+                <button type="button" class="boton-icono" data-abrir-camara-chat aria-label="Tomar foto ahora"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+            <label class="visualmente-oculto" for="mensaje-chat">Tu mensaje</label>
+            <textarea id="mensaje-chat" name="contenido" rows="1" required maxlength="4000" placeholder="Escribe aquí…"></textarea>
+            <button type="submit" class="boton-enviar">Enviar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+        <p class="chat-estado" data-chat-estado role="status"></p>
+    </section>
+</div>

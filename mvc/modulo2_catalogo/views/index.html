@@ -48,7 +48,7 @@ $else:
     <div class="grid-mascotas">
         $for m in mascotas:
             <article class="tarjeta">
-                <img src="$foto_url(m['foto'])" alt="Foto de $m['nombre']">
+                <div class="marco-foto"><img src="$foto_url(m['foto'])" alt="Foto de $m['nombre']" width="400" height="300" decoding="async" $:('loading="lazy"' if loop.index > 3 else 'fetchpriority="high"')></div>
                 <div class="tarjeta-cuerpo">
                     <div class="tarjeta-titulo">
                         <h2>$m['nombre']</h2>
@@ -57,7 +57,7 @@ $else:
                     <p><strong>Raza:</strong> $m['raza'] · <strong>Tamaño:</strong> $m['tamano']</p>
                     <p><strong>Edad:</strong> $m['edad'] meses</p>
                     <p><strong>Ubicación:</strong> $m['ubicacion']</p>
-                    <a href="/mascota/$m['enlace']" class="btn btn-primario" style="margin-top: auto;">Ver Ficha</a>
+                    <a href="/mascota/$m['enlace']" class="btn btn-primario">Ver Ficha</a>
                 </div>
             </article>
     </div>

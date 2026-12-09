@@ -28,6 +28,8 @@ $if filas:
                 <a href="/auditar_seguimiento/$f['enlace']">Revisar expediente</a>
                 $if not por_mascota:
                     <a href="/auditar_seguimiento/mascota/$f['enlace_mascota']">Historial mascota</a>
+                $if rol == 'Publicador' and f.get('enlace_mascota'):
+                    <a href="/chat_seguimiento/$f['enlace_mascota']">Chat · pedir foto del mes</a>
             </td>
         </tr>
     </tbody>

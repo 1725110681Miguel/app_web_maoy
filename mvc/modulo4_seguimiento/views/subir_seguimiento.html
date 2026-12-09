@@ -1,12 +1,22 @@
 $def with (nombre_mascota, enlace, csrf)
 $var titulo: Subir seguimiento mensual
 <p>Reporta el estado actual de bienestar de <strong>$nombre_mascota</strong>.</p>
-<p class="ayuda">La fotografía debe estar en formato <strong>.jpg, .jpeg, .png o .webp</strong> (máximo 5 MB) y mostrar claramente a la mascota.</p>
-<form method="post" action="/subir_seguimiento/$enlace" enctype="multipart/form-data">
+<p class="ayuda">📷 La foto se toma <strong>en este momento</strong> con la cámara de tu dispositivo, para que el refugio vea cómo está $nombre_mascota hoy. No se aceptan fotos guardadas.</p>
+<form method="post" action="/subir_seguimiento/$enlace" enctype="multipart/form-data" data-requiere-captura>
     <input type="hidden" name="csrf" value="$csrf">
-    <label>Fotografía actual de evidencia
-        <input type="file" name="foto_evidencia" accept=".jpg,.jpeg,.png,.webp" required>
-    </label>
+    <section class="captura-reporte" data-captura>
+        <h2>Foto de hoy</h2>
+        <input type="file" name="foto_evidencia" accept="image/jpeg" hidden data-foto>
+        <input type="hidden" name="foto_evidencia_origen" value="" data-origen>
+        <video playsinline autoplay muted hidden></video>
+        <img class="foto-previa" data-foto-previa alt="Foto capturada de $nombre_mascota" hidden>
+        <div class="acciones">
+            <button type="button" data-abrir-camara>📷 Abrir cámara</button>
+            <button type="button" data-tomar-foto hidden>Capturar foto</button>
+            <button type="button" class="secundario" data-cerrar-camara hidden>Cerrar cámara</button>
+        </div>
+        <p role="status" data-camara-status>Abre la cámara y encuadra a $nombre_mascota.</p>
+    </section>
     <label>Estado de salud, alimentación y cuidados
         <textarea name="comentario" minlength="10" maxlength="2000" required placeholder="Describe cómo se encuentra tu mascota, su alimentación, visitas veterinarias y entorno..."></textarea>
     </label>

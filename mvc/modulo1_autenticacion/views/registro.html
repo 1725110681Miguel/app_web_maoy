@@ -1,7 +1,10 @@
 $def with (datos, errores, token)
 $var titulo: Crear cuenta
-<h1>Crear cuenta</h1>
-<p class="ayuda">Regístrate como adoptante o solicita el alta de tu refugio. Las cuentas de refugio las revisa un administrador antes de activarse.</p>
+<div class="cabecera-registro">
+    <p class="eyebrow">ÚNETE A LA COMUNIDAD</p>
+    <h1>Crear cuenta</h1>
+    <p>Regístrate como adoptante o solicita el alta de tu refugio. Las cuentas de refugio las revisa un administrador antes de activarse.</p>
+</div>
 $if errores:
     <div class="alerta error" role="alert">
         <ul>
@@ -18,8 +21,9 @@ $if errores:
         <input type="email" name="correo" value="$datos.get('correo', '')" maxlength="100" autocomplete="email" required>
     </label>
     <label>Contraseña
-        <input type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
-        <small>Mínimo 8 caracteres.</small>
+        <input type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required data-fuerza-password>
+        <span class="medidor-fuerza" data-medidor aria-hidden="true"><i></i></span>
+        <small data-fuerza-texto>Mínimo 8 caracteres, con letras y números.</small>
     </label>
     <label>Teléfono
         <input type="tel" name="telefono" value="$datos.get('telefono', '')" maxlength="20" autocomplete="tel" required>

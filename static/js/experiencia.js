@@ -93,10 +93,10 @@ for (const zona of document.querySelectorAll('[data-captura]')) {
     zona.querySelector('[data-abrir-camara]').addEventListener('click', async () => {
         detener();
         try {
-            if(!navigator.mediaDevices?.getUserMedia) throw new Error('La cámara requiere HTTPS o localhost. Abre la aplicación en HTTPS o localhost para tomar la foto.');
+            if(!navigator.mediaDevices?.getUserMedia) throw new Error('La cámara solo funciona en HTTPS o en http://localhost. Abre la aplicación desde localhost para tomar la foto.');
             flujo = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
             video.srcObject = flujo;video.hidden = false;capturar.hidden = false;cerrar.hidden = false;
-            estado.textContent = 'Encuadra el espacio sin mostrar personas ni documentos.';
+            estado.textContent = zona.closest('[data-requiere-captura]') ? 'Encuadra a tu mascota y toca “Capturar foto”.' : 'Encuadra el espacio sin mostrar personas ni documentos.';
         } catch(error) {estado.textContent = error.name === 'NotAllowedError' ? 'No se autorizó la cámara. Autoriza el acceso a la cámara para continuar.' : error.message;}
     });
     capturar.addEventListener('click', () => {
@@ -167,16 +167,15 @@ for(const imagen of document.querySelectorAll('.tarjeta img, .detalle-foto')) {
     if(imagen.complete && imagen.naturalWidth===0)alternativa();
 }
 
-const chat = document.querySelector('[data-chat]');
-if(chat){
-    async function refrescarChat(){
-        if(document.hidden)return;
-        try{
-            const r=await fetch(location.pathname+'?formato=json');if(!r.ok)throw Error();
-            const mensajes=await r.json();const lista=document.createDocumentFragment();
-            for(const m of mensajes){const li=document.createElement('li');li.className=m.propio?'propio':'recibido';const quien=document.createElement('strong');quien.textContent=m.propio?'Tú':'Contacto';const texto=document.createElement('p');texto.textContent=m.contenido;const fecha=document.createElement('small');fecha.textContent=m.fecha_envio+(m.propio?(m.leido?' · Leído':' · Enviado'):'');li.append(quien,texto,fecha);lista.append(li);}
-            chat.replaceChildren(lista);document.querySelector('[data-chat-estado]').textContent='Conversación actualizada';
-        }catch{document.querySelector('[data-chat-estado]').textContent='No se pudo actualizar. Reintenta recargando la página.';}
-    }
-    setInterval(refrescarChat,10000);
+// El chat (mensajes, fotos al momento y actualización automática) vive en chat.js.
+
+// Formularios que exigen una foto tomada en este momento (reporte mensual).
+for (const forma of document.querySelectorAll('form[data-requiere-captura]')) {
+    forma.addEventListener('submit', evento => {
+        const falta = [...forma.querySelectorAll('[data-captura]')].find(zona => zona.querySelector('[data-origen]').value !== 'camara' || !zona.querySelector('[data-foto]').files.length);
+        if (!falta) return;
+        evento.preventDefault();
+        falta.querySelector('[data-camara-status]').textContent = 'Primero toma la foto con la cámara.';
+        falta.querySelector('[data-abrir-camara]').focus();
+    });
 }

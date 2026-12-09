@@ -1,7 +1,7 @@
 $def with (usuario, m)
 $var usuario: $usuario
 
-<p style="margin-bottom: 1rem;"><a href="/" class="btn btn-contorno">&larr; Volver al catálogo</a></p>
+<p class="volver"><a href="/" class="btn btn-contorno">&larr; Volver al catálogo</a></p>
 
 <section class="detalle-contenedor">
     <div>
@@ -23,9 +23,9 @@ $var usuario: $usuario
             <div><strong>Publicador:</strong> $m['usuarios']['nombre_completo']</div>
         </div>
 
-        <p style="margin-bottom: 0.75rem;"><strong>Personalidad:</strong><br>$m['personalidad']</p>
-        <p style="margin-bottom: 0.75rem;"><strong>Salud:</strong><br>$m['salud']</p>
-        <p style="margin-bottom: 1.5rem;"><strong>Vacunas:</strong><br>$m['vacunas']</p>
+        <p><strong>Personalidad:</strong><br>$m['personalidad']</p>
+        <p><strong>Salud:</strong><br>$m['salud']</p>
+        <p><strong>Vacunas:</strong><br>$m['vacunas']</p>
 
         $if m.get('cuidados'):
             <h2>Un hogar a su medida</h2>

@@ -10,7 +10,7 @@ from mvc.compartido.conexion import obtener_cliente
 from mvc.compartido.sesion import Usuario
 
 logger = logging.getLogger(__name__)
-CAMPOS = "*,mascotas!inner(nombre,id_publicador,estado_adopcion)"
+CAMPOS = "*,mascotas!inner(id_mascota,nombre,especie,foto,id_publicador,estado_adopcion)"
 
 
 def mascota_disponible(identificador: int) -> dict[str, Any] | None:
@@ -63,3 +63,24 @@ def enviar(usuario: int, mascota: int, respuestas: dict[str, Any]) -> None:
 
 def cambiar(usuario: int, solicitud: int, estado: str, motivo: str = "") -> None:
     ejecutar("maow_cambiar", {"actor": usuario, "solicitud": solicitud, "nuevo": estado, "motivo": motivo})
+
+
+def cerrar_adopcion(solicitud: int) -> None:
+    """Tras aprobar, deja la mascota como "Adoptada" aunque Supabase aún no
+    tenga sql/20261209_adopcion_chat_fotos.sql (que ya lo hace por sí mismo)."""
+    filas = obtener_cliente().table("solicitudes").select("id_mascota,estado_solicitud").eq("id_solicitud", solicitud).limit(1).execute().data
+    if filas and filas[0]["estado_solicitud"] == "Aprobada":
+        (obtener_cliente().table("mascotas").update({"estado_adopcion": "Adoptada"})
+         .eq("id_mascota", filas[0]["id_mascota"]).neq("estado_adopcion", "Adoptada").execute())
+
+
+def nombre_usuario(id_usuario: int) -> str:
+    filas = obtener_cliente().table("usuarios").select("nombre_completo").eq("id_usuario", id_usuario).limit(1).execute().data
+    return (filas[0].get("nombre_completo") or "").strip() if filas else ""
+
+
+def aprobadas_sin_celebrar(id_adoptante: int) -> list[dict[str, Any]]:
+    """Adopciones aprobadas del adoptante (para la celebración con fuegos artificiales)."""
+    return (obtener_cliente().table("solicitudes").select("id_solicitud,mascotas!inner(id_mascota,nombre,foto)")
+            .eq("id_adoptante", id_adoptante).eq("estado_solicitud", "Aprobada")
+            .order("id_solicitud", desc=True).limit(5).execute().data)

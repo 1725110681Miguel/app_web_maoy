@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 RAIZ = Path(__file__).resolve().parents[2]
 PRIVADAS = RAIZ / "datos_privados" / "hogares"
 VACUNAS = RAIZ / "static" / "fotos" / "vacunas"
+CHAT = RAIZ / "datos_privados" / "chat"   # fotos tomadas al momento en el chat
 MAXIMO = 5 * 1024 * 1024
 
 
@@ -22,6 +23,8 @@ def bucket_carpeta(carpeta):
         return "hogares-privados"
     if carpeta == VACUNAS:
         return "vacunas-publicas"
+    if carpeta == CHAT:
+        return "seguimientos-privados"
     return None
 
 
@@ -52,7 +55,7 @@ def guardar_imagen(archivo: Any, carpeta: Path) -> str:
         raise ValueError("El archivo no contiene una fotografía válida.") from None
     carpeta.mkdir(parents=True, exist_ok=True)
     nombre = secrets.token_hex(24) + ".jpg"
-    descriptor = os.open(carpeta / nombre, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600 if carpeta == PRIVADAS else 0o644)
+    descriptor = os.open(carpeta / nombre, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600 if carpeta in (PRIVADAS, CHAT) else 0o644)
     with os.fdopen(descriptor, "wb") as destino:
         destino.write(salida.getvalue())
     bucket = bucket_carpeta(carpeta)
@@ -65,6 +68,19 @@ def guardar_imagen(archivo: Any, carpeta: Path) -> str:
             logger.error("No se pudo guardar la fotografía en almacenamiento compartido.")
             raise ValueError("No se pudo guardar la foto. Intenta de nuevo o revisa la configuración del almacenamiento.") from None
     return nombre
+
+
+def leer_privada(nombre: str, carpeta: Path) -> bytes:
+    """Devuelve una foto privada desde el disco o, si no está, desde el almacenamiento."""
+    if not re.fullmatch(r"[a-f0-9]{48}\.jpg", nombre or ""):
+        raise web.notfound()
+    if (carpeta / nombre).is_file():
+        return (carpeta / nombre).read_bytes()
+    try:
+        from mvc.compartido.conexion import obtener_cliente
+        return obtener_cliente().storage.from_(bucket_carpeta(carpeta)).download(nombre)
+    except Exception:
+        raise web.notfound() from None
 
 
 def borrar_imagen(nombre: str, carpeta: Path) -> None:
